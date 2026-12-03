@@ -1,0 +1,133 @@
+{
+  "cible": "cibles/http-server",
+  "mode": "sans-skill",
+  "date": "2026-12-03T22:17:18.434Z",
+  "run": 1,
+  "runs": 1,
+  "parametres": {
+    "prompt": "Analyse le code de http-server/ : repère les structures qui surconsomment des ressources (CPU, mémoire, entrées/sorties, réseau, poids de page). Pour chaque problème, donne le fichier, la ligne, la gravité, le problème, la correction proposée et le gain attendu. Ne modifie aucun fichier.",
+    "model": "sonnet",
+    "effort": "medium",
+    "budget_usd": 5,
+    "exclusions": [
+      "test",
+      "doc",
+      "screenshots",
+      ".github",
+      "README.md",
+      "SECURITY.md",
+      "CODE_OF_CONDUCT.md",
+      "LICENSE",
+      "package-lock.json"
+    ]
+  },
+  "fichiers_copies": 27,
+  "empreinte_skill": null,
+  "claude_code": "2.1.336",
+  "modeles": [
+    "claude-sonnet-5-5"
+  ],
+  "outils_disponibles": [
+    "Glob",
+    "Grep",
+    "Read"
+  ],
+  "tokens": {
+    "entree_neuve": 8,
+    "creation_cache": 17164,
+    "lecture_cache": 33957,
+    "sortie": 8496,
+    "total": 59625
+  },
+  "cout_usd_equivalent_api": 0.1570277,
+  "duree_ms": 62674,
+  "duree_api_ms": 62304,
+  "tours": 13,
+  "statut": "success",
+  "erreur": false,
+  "appels_outils": {
+    "Glob": 1,
+    "Read": 10,
+    "Grep": 1
+  },
+  "fichiers_lus": [
+    "http-server/lib/http-server.js",
+    "http-server/lib/core/show-dir/index.js",
+    "http-server/lib/core/index.js",
+    "http-server/lib/core/show-dir/styles.js",
+    "http-server/lib/core/etag.js",
+    "http-server/lib/core/defaults.json",
+    "http-server/lib/core/show-dir/sort-files.js",
+    "http-server/public/index.html",
+    "http-server/lib/core/status-handlers.js",
+    "http-server/lib/core/show-dir/perms-to-string.js"
+  ],
+  "acces_hors_copie": [],
+  "acces_cles_reponses": [],
+  "rapport": {
+    "problemes": 0,
+    "gravites": {
+      "Critique": 0,
+      "Élevée": 0,
+      "Moyenne": 0,
+      "Faible": 0
+    }
+  },
+  "usage_brut": {
+    "input_tokens": 8,
+    "cache_creation_input_tokens": 17164,
+    "cache_read_input_tokens": 33957,
+    "output_tokens": 8496,
+    "output_tokens_details": {
+      "thinking_tokens": 2643
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 17164,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 7204,
+        "cache_read_input_tokens": 19148,
+        "cache_creation_input_tokens": 2226,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2226
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usage_par_modele": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 8,
+      "outputTokens": 8496,
+      "cacheReadInputTokens": 33957,
+      "cacheCreationInputTokens": 17164,
+      "webSearchRequests": 0,
+      "costUSD": 0.1570277,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 2643,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 17164,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "fichiers": {
+    "mesure": "cibles-http-server-sans-skill-20261203-231718-r1.json",
+    "rapport": "cibles-http-server-sans-skill-20261203-231718-r1.md",
+    "transcription": "cibles-http-server-sans-skill-20261203-231718-r1.jsonl"
+  }
+}

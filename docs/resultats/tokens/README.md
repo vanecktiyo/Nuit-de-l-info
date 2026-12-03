@@ -2,6 +2,8 @@
 
 Mesures produites par [tools/mesure-tokens.mjs](../../../tools/mesure-tokens.mjs). Une ligne par analyse dans [../tokens.csv](../tokens.csv) ; pour chaque analyse, trois fichiers ici : la mesure (`.json`, avec l'empreinte du skill mesuré), le rapport produit (`.md`) et la transcription complète (`.jsonl`, chemins locaux masqués en `<travail>`).
 
+Les transcriptions `cibles-*.jsonl` contiennent des extraits du code analysé : json-server (© typicode, licence MIT) et http-server (© ses contributeurs, licence MIT).
+
 ## Méthode
 - **Avec skill** : `claude -p "/greenskill:greenskill-analyser <cible>/" --output-format stream-json --verbose --restricted --strict-mcp-config --plugin-dir <skill> --tools Read,Grep,Glob,Skill --no-session-persistence --model sonnet --effort medium`.
 - **Sans skill** (`--sans-skill`) : mêmes options, sans plugin ni outil Skill, avec un prompt neutre qui demande les mêmes informations que le rapport du skill : « Analyse le code de `<cible>` : repère les structures qui surconsomment des ressources (CPU, mémoire, entrées/sorties, réseau, poids de page). Pour chaque problème, donne le fichier, la ligne, la gravité, le problème, la correction proposée et le gain attendu. Ne modifie aucun fichier. » Le script arrête l'analyse si le skill est chargé quand il ne doit pas l'être, ou absent quand il doit l'être.
