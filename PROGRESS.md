@@ -39,6 +39,9 @@
   - G8 : copie d'accumulateur = O(n²) ; objet recréé sur une collection petite et bornée → Faible.
 
 ## Reste
+- Suivre `docs/plan.md` (validé par l'humain) : indispensables d'abord (mesure des tokens,
+  scripts de mesure avant/après, corrections sûres, campagne open source), puis rentabilité,
+  pré-filtre sans IA, bonus.
 - Mesurer les gains sur le corpus (corrections appliquées + script de mesure).
 - Copier le code du musée dans `cibles/musee/`, l'analyser, proposer les corrections, mesurer.
 - Choisir et analyser 1-2 projets open source (`cibles/<nom>/`).
