@@ -17,11 +17,11 @@ tout le contexte. Le catalogue ci-dessous suffit pour le rapport ; n'ouvre une f
   qu'il faut vérifier. Faible = confirmé, à faible impact. Une taille inconnue n'est pas un doute :
   des données que ni le code ni leur nature ne bornent sont non bornées (voir G5).
 - **Un coût = une ligne**, sous le pattern qui explique le coût.
-- **Ligne citée** = l'instruction coûteuse (le `fetch`, le `innerHTML +=`, le `readFileSync`,
-  l'expression invariante, l'`addEventListener`), jamais l'en-tête de boucle ni la signature ; si elle
-  est dans une fonction appelée à chaque tour, cite-la dans cette fonction. Seule exception : mêmes
-  données chargées par deux appels distincts (W3, G3) : cite le second appel, celui qui est en trop.
-  Instruction sur plusieurs lignes : sa première ligne.
+- **Ligne citée** : jamais l'en-tête de boucle ni la signature ; instruction sur plusieurs lignes : sa
+  première ligne. Appel réseau, BDD ou fichier en trop (G2, G3, W3) : l'appel fait dans la boucle, ou le
+  second appel, pas la requête dans la fonction appelée. Calcul, objet ou regex refaits (G4, G6, G8) :
+  l'expression elle-même, même dans une fonction appelée. W1 : l'insertion, ou la lecture de mise en
+  page qui suit une écriture. Sinon : l'instruction coûteuse (`readFileSync`, `addEventListener`…).
 - **Correction** : mêmes sorties, effets de bord, ordre et erreurs ; sinon, dis ce qui reste à
   vérifier. **Gain attendu** : ordre de grandeur (O(n²) → O(n), n → 1 requête) ; un chiffre
   seulement s'il est mesuré.
