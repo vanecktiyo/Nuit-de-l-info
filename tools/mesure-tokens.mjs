@@ -25,8 +25,9 @@
 // --essai prépare le dossier temporaire et affiche la commande sans lancer claude (0 token).
 
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
-import { appendFile, cp, mkdir, mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
@@ -108,6 +109,15 @@ async function preparerDossier() {
   const filtre = (source) => !EXCLUS(path.basename(source));
   await cp(cible, path.join(travail, nomCible), { recursive: true, filter: filtre });
   return travail;
+}
+
+// Empreinte du skill mesuré (contenu de tous ses fichiers), pour rattacher chaque mesure à une version.
+async function empreinteSkill() {
+  const hash = createHash('sha256');
+  for (const fichier of (await listerFichiers(SKILL)).sort()) {
+    hash.update(fichier).update(await readFile(path.join(SKILL, fichier)));
+  }
+  return hash.digest('hex').slice(0, 12);
 }
 
 async function listerFichiers(dossier, base = dossier) {
@@ -298,6 +308,7 @@ async function main() {
         prompt, model: opts.model, effort: opts.effort, budget_usd: Number(opts.budget), exclusions: exclusionsChoisies,
       },
       fichiers_copies: copies.length,
+      empreinte_skill: sansSkill ? null : await empreinteSkill(),
       claude_code: init?.claude_code_version ?? null,
       modeles: Object.keys(resultat.modelUsage ?? {}),
       outils_disponibles: init?.tools ?? null,
