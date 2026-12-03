@@ -1,0 +1,2 @@
+# Les patchs doivent garder des fins de ligne LF pour que git apply les accepte partout.
+*.patch text eol=lf
