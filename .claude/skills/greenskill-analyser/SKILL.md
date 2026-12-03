@@ -18,9 +18,10 @@ tout le contexte. Le catalogue ci-dessous suffit pour le rapport ; n'ouvre une f
   des données que ni le code ni leur nature ne bornent sont non bornées (voir G5).
 - **Un coût = une ligne**, sous le pattern qui explique le coût.
 - **Ligne citée** = l'instruction coûteuse (le `fetch`, le `innerHTML +=`, le `readFileSync`,
-  l'expression invariante, l'`addEventListener`), jamais l'en-tête de boucle ni la signature. Pour un
-  appel répété, cite l'appel redondant, pas la ligne de la fonction appelée. Instruction sur plusieurs
-  lignes : sa première ligne.
+  l'expression invariante, l'`addEventListener`), jamais l'en-tête de boucle ni la signature ; si elle
+  est dans une fonction appelée à chaque tour, cite-la dans cette fonction. Seule exception : mêmes
+  données chargées par deux appels distincts (W3, G3) : cite le second appel, celui qui est en trop.
+  Instruction sur plusieurs lignes : sa première ligne.
 - **Correction** : mêmes sorties, effets de bord, ordre et erreurs ; sinon, dis ce qui reste à
   vérifier. **Gain attendu** : ordre de grandeur (O(n²) → O(n), n → 1 requête) ; un chiffre
   seulement s'il est mesuré.
