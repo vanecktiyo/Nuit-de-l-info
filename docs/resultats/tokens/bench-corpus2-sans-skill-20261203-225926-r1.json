@@ -1,0 +1,122 @@
+{
+  "cible": "bench/corpus2",
+  "mode": "sans-skill",
+  "date": "2026-12-03T21:59:26.684Z",
+  "run": 1,
+  "runs": 1,
+  "parametres": {
+    "prompt": "Analyse le code de corpus2/ : repère les structures qui surconsomment des ressources (CPU, mémoire, entrées/sorties, réseau, poids de page). Pour chaque problème, donne le fichier, la ligne, la gravité, le problème, la correction proposée et le gain attendu. Ne modifie aucun fichier.",
+    "model": "sonnet",
+    "effort": "medium",
+    "budget_usd": 5,
+    "exclusions": []
+  },
+  "fichiers_copies": 10,
+  "empreinte_skill": null,
+  "claude_code": "2.1.336",
+  "modeles": [
+    "claude-sonnet-5-5"
+  ],
+  "outils_disponibles": [
+    "Glob",
+    "Grep",
+    "Read"
+  ],
+  "tokens": {
+    "entree_neuve": 6,
+    "creation_cache": 6464,
+    "lecture_cache": 13430,
+    "sortie": 4669,
+    "total": 24569
+  },
+  "cout_usd_equivalent_api": 0.07390100000000001,
+  "duree_ms": 31084,
+  "duree_api_ms": 30750,
+  "tours": 12,
+  "statut": "success",
+  "erreur": false,
+  "appels_outils": {
+    "Glob": 1,
+    "Read": 10
+  },
+  "fichiers_lus": [
+    "corpus2/language-menu.js",
+    "corpus2/timeline-ruler.js",
+    "corpus2/photo-lightbox.js",
+    "corpus2/workshop-register.js",
+    "corpus2/auction-clock.js",
+    "corpus2/parcel-tracking.js",
+    "corpus2/speaker-schedule.js",
+    "corpus2/tide-feed.js",
+    "corpus2/patch-labels.js",
+    "corpus2/recording-transfer.js"
+  ],
+  "acces_hors_copie": [],
+  "acces_cles_reponses": [],
+  "rapport": {
+    "problemes": 8,
+    "gravites": {
+      "Critique": 0,
+      "Élevée": 0,
+      "Moyenne": 5,
+      "Faible": 0
+    }
+  },
+  "usage_brut": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 6464,
+    "cache_read_input_tokens": 13430,
+    "output_tokens": 4669,
+    "output_tokens_details": {
+      "thinking_tokens": 579
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 6464,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 3672,
+        "cache_read_input_tokens": 5217,
+        "cache_creation_input_tokens": 4471,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4471
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usage_par_modele": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 4669,
+      "cacheReadInputTokens": 13430,
+      "cacheCreationInputTokens": 6464,
+      "webSearchRequests": 0,
+      "costUSD": 0.07390100000000001,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 579,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 6464,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "fichiers": {
+    "mesure": "bench-corpus2-sans-skill-20261203-225926-r1.json",
+    "rapport": "bench-corpus2-sans-skill-20261203-225926-r1.md",
+    "transcription": "bench-corpus2-sans-skill-20261203-225926-r1.jsonl"
+  }
+}

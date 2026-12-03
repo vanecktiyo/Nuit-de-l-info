@@ -1,0 +1,122 @@
+{
+  "cible": "bench/corpus",
+  "mode": "avec-skill",
+  "date": "2026-12-03T21:59:59.004Z",
+  "run": 1,
+  "runs": 1,
+  "parametres": {
+    "prompt": "/greenskill:greenskill-analyser corpus/",
+    "model": "sonnet",
+    "effort": "medium",
+    "budget_usd": 5,
+    "exclusions": []
+  },
+  "fichiers_copies": 9,
+  "empreinte_skill": "0334574e9c22",
+  "claude_code": "2.1.336",
+  "modeles": [
+    "claude-sonnet-5-5"
+  ],
+  "outils_disponibles": [
+    "Glob",
+    "Grep",
+    "Read",
+    "Skill"
+  ],
+  "tokens": {
+    "entree_neuve": 6,
+    "creation_cache": 15090,
+    "lecture_cache": 35139,
+    "sortie": 5067,
+    "total": 55302
+  },
+  "cout_usd_equivalent_api": 0.11455589999999999,
+  "duree_ms": 33298,
+  "duree_api_ms": 32908,
+  "tours": 11,
+  "statut": "success",
+  "erreur": false,
+  "appels_outils": {
+    "Glob": 1,
+    "Read": 9
+  },
+  "fichiers_lus": [
+    "corpus/exhibition-grid.js",
+    "corpus/venue-directory.js",
+    "corpus/floor-panel.js",
+    "corpus/delivery-estimates.js",
+    "corpus/export-jobs.js",
+    "corpus/access-summary.js",
+    "corpus/catalog-preview.js",
+    "corpus/customer-directory.js",
+    "corpus/subscriber-list.js"
+  ],
+  "acces_hors_copie": [],
+  "acces_cles_reponses": [],
+  "rapport": {
+    "problemes": 9,
+    "gravites": {
+      "Critique": 1,
+      "Élevée": 7,
+      "Moyenne": 1,
+      "Faible": 0
+    }
+  },
+  "usage_brut": {
+    "input_tokens": 6,
+    "cache_creation_input_tokens": 15090,
+    "cache_read_input_tokens": 35139,
+    "output_tokens": 5067,
+    "output_tokens_details": {
+      "thinking_tokens": 693
+    },
+    "server_tool_use": {
+      "web_search_requests": 0,
+      "web_fetch_requests": 0
+    },
+    "service_tier": "standard",
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 15090,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "inference_geo": "global",
+    "iterations": [
+      {
+        "input_tokens": 2,
+        "output_tokens": 4176,
+        "cache_read_input_tokens": 15228,
+        "cache_creation_input_tokens": 4742,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4742
+        },
+        "type": "message"
+      }
+    ],
+    "speed": "standard",
+    "fallback_credit": null
+  },
+  "usage_par_modele": {
+    "claude-sonnet-5-5": {
+      "inputTokens": 6,
+      "outputTokens": 5067,
+      "cacheReadInputTokens": 35139,
+      "cacheCreationInputTokens": 15090,
+      "webSearchRequests": 0,
+      "costUSD": 0.11455589999999999,
+      "contextWindow": 1000000,
+      "maxOutputTokens": 128000,
+      "thinkingTokens": 693,
+      "cacheCreationEphemeral5mInputTokens": 0,
+      "cacheCreationEphemeral1hInputTokens": 15090,
+      "canonicalModel": "claude-sonnet-5-5",
+      "provider": "firstParty",
+      "costBasis": "list"
+    }
+  },
+  "fichiers": {
+    "mesure": "bench-corpus-avec-skill-20261203-225959-r1.json",
+    "rapport": "bench-corpus-avec-skill-20261203-225959-r1.md",
+    "transcription": "bench-corpus-avec-skill-20261203-225959-r1.jsonl"
+  }
+}
