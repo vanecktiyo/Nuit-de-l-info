@@ -36,16 +36,27 @@ gestionnaire d'événement).
 
 - **Ressource** : CPU, mémoire. Chaque `+=` sur une chaîne immuable recopie toute la chaîne : O(n²).
 - **Langages** : C#, Java (critique), Python, PHP, Go. **JavaScript** : les moteurs optimisent
-  `+=` (cordes / ropes), donc gravité Faible au plus, sauf si la chaîne finit dans `innerHTML`
-  à chaque tour (voir W1).
+  `+=` (cordes / ropes) ; un `+=` seul n'est **pas** un problème (à lister dans « faux positifs
+  écartés »). Il le devient si la chaîne est retraitée en entier à chaque tour (voir ci-dessous)
+  ou si elle finit dans `innerHTML` à chaque tour (voir W1).
+- **Concaténation + retraitement de la chaîne entière = un seul problème** : quand, dans la
+  même boucle, la chaîne accumulée est aussi relue en entier (`.split(`, `.includes(`,
+  `.indexOf(`, `.match(`, `.replace(`, `.length` des lignes, `JSON.parse`, regex appliquée à
+  toute la chaîne, affectation à `innerHTML` / `textContent`), le coût total est O(n²) dans tous
+  les langages, JavaScript compris. Signale **une seule** ligne G1 (pas de G4 en plus), à la ligne
+  du retraitement (l'instruction qui coûte), en citant la concaténation dans le détail.
+  Gravité : celle d'un O(n²) (Critique sur un chemin fréquent, sinon Élevée).
+  Correction : accumuler dans un tableau / `StringBuilder` et tenir à jour en parallèle
+  l'information recalculée (compteur, `Set`), ou faire le retraitement une seule fois après la boucle.
 - **Signaux** :
   - `\w+\s*\+=\s*["'$@\`]` ; `\w+\s*\+=\s*\w+(\.ToString\(\)|\.toString\(\))?\s*;`
   - `\w+\s*=\s*\w+\s*\+\s*["']` (forme `s = s + "…"`)
   - PHP : `\$\w+\s*\.=`
 - **Confirmer si** : la variable est une chaîne, la ligne est dans une boucle et le nombre de
-  tours n'est pas borné ou est grand (> ~100).
+  tours n'est pas borné ou est grand (> ~100) ; en JavaScript, seulement avec retraitement de
+  la chaîne entière à chaque tour.
 - **Ne pas signaler si** : nombre de tours petit et fixe ; variable numérique ; `StringBuilder`
-  déjà utilisé.
+  déjà utilisé ; JavaScript sans retraitement de la chaîne dans la boucle.
 - **Correction** :
   - C# : `var sb = new StringBuilder(); … sb.Append(x); … sb.ToString();` ou `string.Join`.
   - Java : `StringBuilder` ou `String.join` / `Collectors.joining`.
@@ -190,6 +201,12 @@ let n = 0; for await (const l of rl) if (l.includes("404")) n++;
   `\.(matches|replaceAll|replaceFirst)\(\s*"` ; `re\.(match|search|sub|findall|split|fullmatch)\(`
 - **Confirmer si** : motif constant et appel dans une boucle ou une fonction appelée souvent.
 - **Ne pas signaler si** : motif construit dynamiquement et différent à chaque appel ; code exécuté une seule fois.
+- **Attention, JavaScript `g` / `y`** : une `RegExp` avec le drapeau `g` ou `y` garde un état
+  (`lastIndex`) entre deux `test` / `exec`. La partager entre les tours change le résultat :
+  avec `new RegExp("a", "g")` neuve à chaque tour, deux `test("a")` successifs renvoient `true` ;
+  avec une instance partagée, le second renvoie `false`. Ne propose pas de la sortir de la
+  boucle, sauf si chaque usage remet explicitement `lastIndex = 0` juste avant l'appel
+  (et le dire dans « Comportement »). Sans `g` ni `y`, la mise en commun est sûre.
 - **Correction** : compiler une fois (`static final Pattern`, `static readonly Regex` avec
   `RegexOptions.Compiled` ou `[GeneratedRegex]`, constante de module JS, `re.compile` au niveau du module).
 - **Mesure** : temps sur 10⁵ appels.
@@ -223,11 +240,28 @@ for (String e : emails) if (EMAIL.matcher(e).matches()) ok++;
 // Avant
 setInterval(() => fetch("/api/expo").then(r => r.json()).then(maj), 1000);
 // Après : rafraîchit seulement si l'onglet est visible, et plus rarement
-let t;
-function planifier() { t = setTimeout(async () => { maj(await (await fetch("/api/expo")).json()); planifier(); }, 60_000); }
-document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(t) : planifier());
+let t = null, enCours = false;
+async function rafraichir() {
+  t = null; enCours = true;
+  try { maj(await (await fetch("/api/expo")).json()); }
+  catch { /* panne transitoire : on retente au prochain tour */ }
+  finally { enCours = false; }
+  if (!document.hidden) planifier();              // état de l'onglet vérifié après le chargement
+}
+function planifier() {                              // une seule chaîne : pas de timer en double
+  if (t === null && !enCours) t = setTimeout(rafraichir, 60_000);
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { clearTimeout(t); t = null; } else planifier();
+});
 planifier();
 ```
+
+Points à vérifier dans toute correction de polling : **une seule** chaîne de planification
+(un réaffichage pendant une requête en cours ne doit pas lancer un second timer) ; l'état de
+l'onglet est relu **après** chaque chargement ; une erreur réseau ne doit **pas** arrêter le
+rafraîchissement (le code d'origine avec `setInterval` continuait après une erreur).
+Allonger l'intervalle change le comportement visible : le signaler dans « Comportement ».
 
 ## G8 : Objets créés inutilement en boucle
 
@@ -327,21 +361,35 @@ int n = _db.Commandes.Count(c => c.Annee == 2026);
 - **Confirmer si** : chaque tour insère ou modifie un nœud déjà attaché au document
   (`innerHTML +=` est le pire : il réanalyse et recrée tout le contenu à chaque tour), ou alterne
   lecture de mise en page et écriture de style (layout thrashing).
+- **Gravité** (insertions répétées dans un nœud **déjà affiché** = vrai problème, jamais Faible) :
+  - `innerHTML +=` (ou `insertAdjacentHTML` qui relit le contenu) dans une boucle de taille non
+    bornée : **Critique** (O(n²) : tout le contenu est réanalysé à chaque tour).
+  - `appendChild` / `append` / `insertBefore` / `.style.x =` répétés sur un nœud attaché, ou
+    lectures / écritures de mise en page alternées : **Élevée**.
+  - Nœud attaché mais boucle courte et bornée (≤ ~10 éléments fixes) : **Moyenne**.
+  - Pour savoir si le nœud est attaché : il vient de `document.querySelector` /
+    `getElementById` / `document.body`, ou d'un conteneur déjà inséré plus haut. Un élément
+    créé par `createElement` et inséré **après** la boucle est détaché : ne pas signaler.
 - **Ne pas signaler si** : les insertions vont dans un nœud détaché ou un `DocumentFragment`
-  ajouté une seule fois ; quelques éléments seulement.
-- **Correction** : construire dans un `DocumentFragment` ou une chaîne unique puis une seule
-  insertion (`replaceChildren`, un seul `innerHTML =`, en échappant les données) ; regrouper
-  toutes les lectures puis toutes les écritures ; changer une classe CSS plutôt que plusieurs styles.
+  ajouté une seule fois ; quelques éléments seulement dans un nœud détaché.
+- **Correction** : construire dans un `DocumentFragment` ou une chaîne unique puis **une seule
+  insertion du même type que l'original** : si la boucle ajoutait au contenu existant, ajouter
+  (`append(frag)`, `insertAdjacentHTML("beforeend", …)`) ; réserver `replaceChildren` /
+  `innerHTML =` aux rendus qui remplaçaient déjà toute la liste. Vérifier le cas d'une liste
+  préremplie avec un tableau vide : la correction ne doit rien effacer. Regrouper toutes les
+  lectures puis toutes les écritures ; changer une classe CSS plutôt que plusieurs styles.
 - **Mesure** : DevTools Performance (temps de Layout / Recalculate Style), `performance.now()` autour du rendu.
 
 ```js
-// Avant
+// Avant : ajoute à la liste existante, en réanalysant tout son contenu à chaque tour
 for (const o of oeuvres) liste.innerHTML += `<li>${o.titre}</li>`;
-// Après
-const frag = document.createDocumentFragment();
-for (const o of oeuvres) { const li = document.createElement("li"); li.textContent = o.titre; frag.append(li); }
-liste.replaceChildren(frag);
+// Après : un seul ajout, même HTML produit, contenu existant conservé (rien si oeuvres est vide)
+liste.insertAdjacentHTML("beforeend", oeuvres.map(o => `<li>${o.titre}</li>`).join(""));
 ```
+
+Si `o.titre` vient de données non sûres, construire les `<li>` avec `textContent` dans un
+`DocumentFragment` puis `liste.append(frag)` : c'est plus sûr (pas d'injection HTML) mais le
+rendu change si un titre contient du HTML : le signaler dans « Comportement ».
 
 ## W2 : Images trop lourdes ou non dimensionnées
 
@@ -384,15 +432,26 @@ liste.replaceChildren(frag);
 - **Ne pas signaler si** : un cache existe déjà (variable de module, SWR / React Query,
   service worker) ; les données changent vraiment (alors cache avec durée de vie).
 - **Correction** : charger une fois et partager la promesse (mémoïsation par URL), ou
-  passer les données en paramètre au lieu de les recharger.
+  passer les données en paramètre au lieu de les recharger. Deux garde-fous obligatoires :
+  - **retirer l'entrée du cache si la promesse est rejetée** (échec de `fetch` ou de `r.json()`),
+    sinon une panne passagère devient un échec permanent sans nouvelle requête ;
+  - **ne partager que des lectures équivalentes** : même URL, même méthode (`GET`), réponse
+    identique pour tous les utilisateurs. Dans un module Node partagé entre requêtes (serveur),
+    ne jamais mettre en cache par URL seule une réponse personnalisée (cookies, en-tête
+    `Authorization`, données de session) : clé par session / utilisateur, ou pas de cache.
 - **Mesure** : nombre de requêtes vers cette URL pendant un parcours type (onglet Network).
 
 ```js
 // Avant : chaque vue recharge le JSON
 async function afficherSalle(id) { const d = await (await fetch("/data/collections.json")).json(); … }
 // Après
-let collections;
-const chargerCollections = () => (collections ??= fetch("/data/collections.json").then(r => r.json()));
+let collections = null;
+function chargerCollections() {
+  collections ??= fetch("/data/collections.json")
+    .then(r => r.json())
+    .catch(e => { collections = null; throw e; });   // échec : on retentera au prochain appel
+  return collections;
+}
 async function afficherSalle(id) { const d = await chargerCollections(); … }
 ```
 

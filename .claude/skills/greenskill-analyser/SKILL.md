@@ -18,7 +18,16 @@ Cherche d'abord par motifs (Grep), puis lis seulement les zones qui corresponden
   réponses attendues) pendant une analyse.
 - **Pas de faux positifs gratuits** : un motif trouvé par Grep n'est un problème que si le
   contexte le confirme (dans une boucle, sur un chemin fréquent, avec des données de taille
-  non bornée). En cas de doute, classe-le en gravité Faible et dis pourquoi.
+  non bornée). En cas de doute, **ne le compte pas** : mets-le dans la section « Candidats non
+  confirmés » du rapport, hors du tableau et du décompte, avec ce qu'il faudrait vérifier.
+  La gravité Faible est réservée aux problèmes **confirmés** dont l'impact est faible.
+- **Un coût = une ligne** : si plusieurs signaux décrivent le même coût (par ex. une
+  concaténation et le retraitement de la chaîne entière à chaque tour, voir G1), signale
+  un seul problème, sous le pattern qui explique le coût.
+- **Ligne citée** : `Fichier:ligne` désigne l'instruction coûteuse elle-même (le `fetch`,
+  le `innerHTML +=`, le `readFileSync`, l'expression invariante, l'`addEventListener` sans
+  retrait), jamais l'en-tête de la boucle (`for`, `while`, `.forEach(`) ni la signature de la
+  fonction. Si l'instruction tient sur plusieurs lignes, cite sa première ligne.
 - **Comportement inchangé** : une correction garde les mêmes sorties, effets de bord, ordre
   et gestion d'erreurs. Si ce n'est pas garanti, propose-la sans l'appliquer et dis-le.
 - **Gains mesurés, pas devinés** : le rapport donne un « gain attendu » (hypothèse
@@ -52,7 +61,7 @@ Cherche d'abord par motifs (Grep), puis lis seulement les zones qui corresponden
 | **Critique** | Coût qui croît plus vite que les données (O(n²), N+1 réseau/BDD) sur un chemin fréquent, ou fuite mémoire qui grossit sans limite |
 | **Élevée** | Entrée/sortie ou réseau inutile à chaque appel/rendu, ressource lourde chargée pour rien (image de plusieurs Mo, gros bundle) |
 | **Moyenne** | Gaspillage constant par tour de boucle ou par appel (recalcul, objet recréé, regex recompilée) |
-| **Faible** | Gain marginal, chemin peu fréquent, ou problème possible mais non confirmé |
+| **Faible** | Problème confirmé mais à gain marginal ou sur un chemin peu fréquent (un soupçon non confirmé n'est pas un problème : voir « Candidats non confirmés ») |
 
 Monte d'un cran si le code est dans une boucle de rendu, un gestionnaire de requête ou
 un traitement par lot ; descends d'un cran si les données sont petites et bornées.
@@ -76,8 +85,12 @@ Périmètre : <n> fichiers, <langages>. Patterns vérifiés : <liste des ID>.
 - **Avant** / **Après** : <extraits de code courts>
 - **Comportement** : <pourquoi il est inchangé, ou ce qui reste à vérifier>
 
+## Candidats non confirmés (hors décompte)
+- <fichier:ligne> : <signal vu> ; <ce qu'il faudrait vérifier pour le confirmer>.
+
 ## Résumé
-- Problèmes : <x> critiques, <y> élevés, <z> moyens, <w> faibles.
+- Problèmes confirmés : <x> critiques, <y> élevés, <z> moyens, <w> faibles.
+- Candidats non confirmés : <n> (non comptés ci-dessus).
 - Non signalé (faux positifs écartés) : <liste courte, avec la raison>.
 ```
 

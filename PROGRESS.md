@@ -9,10 +9,32 @@
   - `references/patterns.md` : 18 patterns (11 généraux G1-G11, 7 web W1-W7), chacun avec
     ressource, langages, signaux Grep, critères de confirmation / d'exclusion, correction, mesure.
 
+- Corpus `bench/corpus/` + `bench/answer-key.md` (Codex), commités.
+- Skill v1 lancé à l'aveugle sur le corpus : 10/10 trouvés, 0 raté, 1 fausse alerte de gravité
+  Faible (`subscriber-list.js:19`, `csv +=`). Écarts : `exhibition-grid.js:20` trouvé mais classé
+  Faible (W1) ; `export-jobs.js` signalé ligne 36 au lieu de 37.
+- Relecture adverse du skill par Codex : aucun bloquant, 5 remarques importantes, toutes
+  acceptées et corrigées (skill v2) :
+  - W3 : la promesse rejetée est retirée du cache (nouvel essai possible) ; partage limité aux
+    lectures `GET` identiques pour tous, jamais de cache par URL seule de réponses personnalisées.
+  - G7 : une seule chaîne de planification, état de l'onglet relu après chaque chargement,
+    une erreur réseau n'arrête plus le rafraîchissement.
+  - W1 : l'exemple fait un ajout groupé (`insertAdjacentHTML("beforeend", …)`) au lieu de
+    `replaceChildren`, qui effaçait le contenu existant.
+  - G6 : les regex JavaScript `g` / `y` ne sont plus sorties de la boucle (`lastIndex` partagé).
+  - SKILL.md : les soupçons vont dans « Candidats non confirmés », hors tableau et hors décompte ;
+    Faible = problème confirmé à faible impact.
+- 3 améliorations issues du score sur le corpus :
+  - W1 : critère de gravité (insertions répétées dans un nœud déjà affiché = vrai problème,
+    Critique pour `innerHTML +=` non borné, Élevée sinon, jamais Faible).
+  - G1 : concaténation + retraitement de la chaîne entière dans la même boucle = un seul
+    problème G1 (pas de G4 en plus) ; `+=` seul en JavaScript n'est plus signalé.
+  - Règle de ligne : citer l'instruction coûteuse, jamais l'en-tête de la boucle.
+- Exemples G6 et W3 vérifiés avec Node (`lastIndex`, nouvel essai après panne).
+
 ## Reste
-- Corpus `bench/corpus/` + `bench/answer-key.md` (Codex).
-- Lancer le skill sur le corpus à l'aveugle, puis calculer le score (trouvés / ratés / faux positifs).
-- Relecture du skill par Codex (`/codex:review`) : la commande n'est pas installée dans la session Claude Code.
+- Rejouer le skill v2 à l'aveugle sur le corpus et recalculer le score (trouvés / ratés / faux positifs).
+- Mesurer les gains sur le corpus (corrections appliquées + script de mesure).
 - Copier le code du musée dans `cibles/musee/`, l'analyser, proposer les corrections, mesurer.
 - Choisir et analyser 1-2 projets open source (`cibles/<nom>/`).
 - Rédiger `docs/restitution.md`.
@@ -21,6 +43,8 @@
 - 4 patterns ajoutés aux 14 exigés : G9 recherche linéaire répétée, G10 E/S synchrones
   bloquantes, G11 données chargées en trop, W7 événements haute fréquence non limités.
 - Gravité sur 4 niveaux : Critique / Élevée / Moyenne / Faible.
-- La concaténation `+=` en JavaScript et les regex Python (`re.*`) sont classées Faible :
-  les moteurs les optimisent déjà. Cela évite des faux positifs.
+- Les regex Python (`re.*`) sont classées Faible : le moteur les met en cache.
+- La concaténation `+=` seule en JavaScript n'est pas signalée (les moteurs l'optimisent) ;
+  elle l'est sous G1 seulement si la chaîne est retraitée en entier à chaque tour.
+- Les 5 remarques de la relecture adverse de Codex sont acceptées (décision humaine).
 - `/greenskill-analyser` seul produit le rapport ; « réduis la consommation de… » produit aussi les corrections.
