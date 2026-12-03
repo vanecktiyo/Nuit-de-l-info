@@ -24,8 +24,9 @@ qui surconsomment des ressources (mémoire, CPU, entrées/sorties, réseau).
   au gain mesuré sur la consommation du code.
 
 ## MVP (rien d'autre sans validation humaine)
-1. `.claude/skills/greenskill-analyser/SKILL.md`
-   + `references/patterns.md` (pour chaque pattern : détection, correction, langages concernés)
+1. `.claude/skills/greenskill-analyser/SKILL.md` + catalogue des patterns dans `references/`
+   (pour chaque pattern : détection, correction, langages concernés). Skill sobre : il ne charge
+   que les sections du catalogue utiles à la cible.
 2. Au moins 12 patterns, dont :
    - général : concaténation de chaînes en boucle, appels réseau/BDD en boucle (N+1),
      lectures de fichier répétées, calculs invariants dans une boucle, fichier chargé en entier
@@ -35,12 +36,13 @@ qui surconsomment des ressources (mémoire, CPU, entrées/sorties, réseau).
      retirés, données rechargées à chaque page, bundles JS inutilement gros
 3. Le skill produit un rapport : problème, fichier, ligne, gravité, correction proposée, gain attendu.
 4. Corpus de test : `bench/corpus/` (code piégé) + `bench/answer-key.md` (écrit par Codex)
-5. Mesures : coût en tokens d'une analyse (`tools/mesure-tokens.mjs`, `claude -p` en JSON) vs gain
-   mesuré avant/après (`tools/bench/` : temps, mémoire, requêtes d'abord)
+5. Mesures : coût en tokens d'une analyse avec et sans skill (`tools/mesure-tokens.mjs`,
+   `claude -p` en JSON) vs gain mesuré avant/après (`tools/bench/` : temps, mémoire, requêtes d'abord)
 6. Corrections sûres : tests avant/après obligatoires ; refus de corriger si le comportement
    ne peut pas être vérifié
-7. Campagne open source : json-server et http-server dans `cibles/`, puis rejeu à l'aveugle de
-   commits « perf » historiques (`bench/historique/`)
+7. Campagne open source : json-server et http-server dans `cibles/`, chacun analysé avec et sans
+   skill (preuve principale : trouvés / ratés / fausses alertes, précision des lignes, tokens),
+   puis rejeu à l'aveugle de commits « perf » historiques (`bench/historique/`)
 8. Restitution : `docs/restitution.md`
 
 Le détail, les priorités (indispensable / important / conditionnel / bonus) et la répartition
@@ -87,9 +89,16 @@ des fichiers entre agents sont dans `docs/plan.md`.
 - On ne développe pas le site du musée : on l'analyse.
 - Chaque agent n'écrit que dans ses propres fichiers (table « Qui écrit quoi » de `docs/plan.md`) :
   Claude et Codex ne modifient jamais le même fichier.
-- Quotas (abonnement Pro) : une seule analyse mesurée par cible ; 3 exécutions uniquement sur
-  `bench/corpus2` pour montrer la variabilité. Mesures en effort normal (`medium`), jamais `max`.
+- Quotas (abonnement Pro) : par cible, une analyse avec skill et une sans skill (mêmes modèle,
+  effort et options), sans répétition ; la variabilité est mesurée sur `bench/corpus2` seulement
+  (3 exécutions). Mesures en effort normal (`medium`), jamais `max`.
+- Preuve principale : sur chaque projet open source, comparaison avec / sans skill (trouvés /
+  ratés / fausses alertes jugés à l'aveugle par Codex, précision des lignes, tokens).
 - Projets open source : json-server et http-server. docsify est un bonus.
 - Le rejeu de commits « perf » historiques est Important : il passe juste après le socle.
-- Le pré-filtre sans IA ne démarre que si la campagne open source est en avance à 3 h 30.
+- Skill sobre indispensable : il ne charge que les sections du catalogue utiles à la cible, pour
+  réduire nettement le surcoût mesuré (+88 % sur `bench/corpus2`). Le pré-filtre sans IA vient
+  en plus, seulement si le temps le permet (point d'étape à 3 h 30).
+- Un fichier lu en entier dont la taille n'est pas bornée (média, enregistrement, export, journal,
+  fichier fourni par l'utilisateur) est signalé (G5), pas mis en candidat faute de connaître sa taille.
 - Scripts de mesure : version minimale d'abord (temps, mémoire, requêtes), le reste ensuite.
