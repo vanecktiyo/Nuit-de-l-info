@@ -146,6 +146,11 @@ def prix(code):
   boucle modifie, et coûte plus qu'une lecture de variable (appel de fonction, parcours, analyse).
 - **Ne pas signaler si** : simple `arr.length` / `len(x)` (coût constant) ; l'expression a un
   effet de bord voulu ; le compilateur la sort déjà de la boucle (constante littérale).
+- **Gravité** : Moyenne pour un petit calcul fixe. **Élevée** si le coût du calcul répété est
+  proportionnel à la taille des données (sérialisation `JSON.stringify` / `json.dumps`, parcours,
+  tri, copie) et qu'il est refait pour chaque destinataire, élément ou requête : le total vaut
+  alors O(n × taille), par ex. le même message sérialisé pour chaque socket abonné.
+  Le calcul peut se trouver dans une fonction utilitaire appelée depuis la boucle : il compte quand même.
 - **Correction** : calculer une fois avant la boucle et stocker dans une variable locale.
 - **Mesure** : temps de la boucle avant/après.
 
@@ -276,6 +281,13 @@ Allonger l'intervalle change le comportement visible : le signaler dans « Compo
 - **Ne pas signaler si** : l'objet doit être neuf (accumulateur, objet renvoyé) ; objet
   non sûr entre threads partagé en contexte concurrent (`SimpleDateFormat`) : proposer alors
   `ThreadLocal` ou `DateTimeFormatter`.
+- **Gravité** :
+  - Copie d'une collection qui grandit à chaque tour (`[...acc, x]`, `{ ...acc, [k]: v }` dans un
+    `reduce`, `list + [x]`) : O(n²), à classer comme un O(n²) (Élevée, Critique sur un chemin fréquent).
+  - Objet coûteux recréé (formateur `Intl`, `RegExp`, client HTTP) : Moyenne par défaut, mais
+    **descends à Faible** si la collection parcourue est petite et bornée par nature (liste de
+    langues, menu, jours de la semaine, quelques dizaines d'éléments). Un tri appelle le
+    comparateur O(n log n) fois : avec n petit, le gain reste marginal.
 - **Correction** : sortir la création de la boucle, constante de module, singleton
   (`HttpClient` statique / `IHttpClientFactory`, `requests.Session()`), mutation locale au lieu
   de copies successives.
@@ -467,6 +479,11 @@ async function afficherSalle(id) { const d = await chargerCollections(); … }
   changement de page dans une SPA, ouverture d'une modale) sans retrait correspondant.
 - **Ne pas signaler si** : écouteur posé une seule fois au chargement sur un élément qui vit
   toute la durée de la page.
+- **Gravité** : Moyenne si l'écouteur non retiré n'est posé qu'une fois par montage.
+  **Élevée** si un nouvel écouteur est ajouté à chaque interaction (changement de valeur d'un
+  `<select>`, clic, changement de vue) sur une cible qui vit plus longtemps que lui (`window`,
+  `document`, `matchMedia`, élément parent) : ils s'accumulent sans limite et s'exécutent tous
+  à chaque événement. **Critique** si chaque écouteur accumulé fait un travail lourd (réseau, rendu complet).
 - **Correction** : `AbortController` (`{ signal }` puis `abort()` au démontage), fonction de
   nettoyage de `useEffect` / `onUnmounted`, `clearInterval`, `disconnect()`, ou délégation
   d'événements (un seul écouteur sur le parent).

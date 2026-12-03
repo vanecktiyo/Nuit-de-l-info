@@ -31,9 +31,14 @@
     problème G1 (pas de G4 en plus) ; `+=` seul en JavaScript n'est plus signalé.
   - Règle de ligne : citer l'instruction coûteuse, jamais l'en-tête de la boucle.
 - Exemples G6 et W3 vérifiés avec Node (`lastIndex`, nouvel essai après panne).
+- Skill v2 lancé à l'aveugle sur `bench/corpus2/` : 8/8 trouvés, 0 raté, 0 fausse alerte,
+  8/8 lignes exactes ; gravité concordante 5/8 (rapport et score dans `docs/resultats/`).
+- 3 corrections de gravité issues de ce score (acceptées par l'humain) :
+  - W4 : Élevée si un écouteur s'ajoute à chaque interaction sur une cible durable.
+  - G4 : Élevée si le calcul répété est proportionnel aux données (ex. sérialisation par destinataire).
+  - G8 : copie d'accumulateur = O(n²) ; objet recréé sur une collection petite et bornée → Faible.
 
 ## Reste
-- Rejouer le skill v2 à l'aveugle sur le corpus et recalculer le score (trouvés / ratés / faux positifs).
 - Mesurer les gains sur le corpus (corrections appliquées + script de mesure).
 - Copier le code du musée dans `cibles/musee/`, l'analyser, proposer les corrections, mesurer.
 - Choisir et analyser 1-2 projets open source (`cibles/<nom>/`).
