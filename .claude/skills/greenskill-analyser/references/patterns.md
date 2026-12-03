@@ -170,11 +170,19 @@ for (const o of oeuvres) if (o.annee > anneeMax - 5) recentes.push(o);
 - **Langages** : tous.
 - **Signaux** : `readFileSync\(.*\)\.toString\(\)\.split|readFile.*\.split\(['"]\\n` ;
   `\.read\(\)\.split|\.readlines\(\)` ; `File\.ReadAllLines\(|File\.ReadAllText\(` ;
-  `Files\.readAllLines\(|Files\.readString\(` ; `file\(\$|file_get_contents\(`
-- **Confirmer si** : le fichier peut être gros ou sa taille n'est pas bornée (logs, exports,
-  CSV, données utilisateur) et il est traité ligne par ligne ou par morceaux.
-- **Ne pas signaler si** : petit fichier de configuration ; traitement qui a vraiment besoin
-  de tout le contenu (tri global, JSON non découpable).
+  `Files\.readAllLines\(|Files\.readString\(` ; `file\(\$|file_get_contents\(` ;
+  `(readFile|readFileSync)\(` dont le résultat est envoyé, copié ou écrit (`fetch\(`, `body:`,
+  `res\.(send|end)\(`, `writeFile`, `upload`)
+- **Confirmer si** : le fichier est lu en entier alors qu'il pourrait être traité en flux : ligne
+  par ligne, par morceaux, ou **transmis tel quel** (envoi réseau, copie, réponse HTTP, hachage).
+- **Taille non bornée = signaler** : si ni le code ni la nature du fichier ne bornent sa taille
+  (média : audio, vidéo, image originale ; enregistrement ; export ; journal ; fichier fourni par
+  l'utilisateur ; chemin reçu en paramètre), le fichier est réputé de taille non bornée :
+  **signale-le** (Élevée). Ne le mets pas en « Candidats non confirmés » faute de connaître sa
+  taille réelle : une taille inconnue n'est pas un doute.
+- **Ne pas signaler si** : petit fichier de configuration ou de données de référence, borné par
+  nature ; taille plafonnée par le code avant la lecture ; traitement qui a vraiment besoin de tout
+  le contenu (tri global, JSON non découpable).
 - **Correction** : Node `fs.createReadStream` + `readline` ou `stream.pipeline` ;
   Python `for ligne in f:` ; C# `File.ReadLines` (paresseux) ou `StreamReader` ;
   Java `Files.lines` (avec try-with-resources) ou `BufferedReader` ; PHP `fgets` / `SplFileObject`.

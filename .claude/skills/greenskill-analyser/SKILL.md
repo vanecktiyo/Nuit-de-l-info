@@ -21,6 +21,9 @@ Cherche d'abord par motifs (Grep), puis lis seulement les zones qui corresponden
   non bornée). En cas de doute, **ne le compte pas** : mets-le dans la section « Candidats non
   confirmés » du rapport, hors du tableau et du décompte, avec ce qu'il faudrait vérifier.
   La gravité Faible est réservée aux problèmes **confirmés** dont l'impact est faible.
+  Une taille inconnue n'est pas un doute : si ni le code ni la nature des données ne bornent
+  leur taille (fichier lu en entier : média, enregistrement, export, journal, fichier fourni par
+  l'utilisateur), elles sont réputées non bornées et le problème est confirmé (voir G5).
 - **Un coût = une ligne** : si plusieurs signaux décrivent le même coût (par ex. une
   concaténation et le retraitement de la chaîne entière à chaque tour, voir G1), signale
   un seul problème, sous le pattern qui explique le coût.
