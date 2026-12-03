@@ -1,0 +1,4 @@
+date,cible,run,modele,effort,entree_neuve,creation_cache,lecture_cache,sortie,total,cout_usd_equivalent_api,duree_ms,tours,problemes,hors_copie,fichier
+2026-12-03T21:32:22.433Z,bench/corpus2,1,claude-sonnet-5-5,medium,6,28553,45486,5645,79690,0.1752226,37626,13,8,0,tokens/bench-corpus2-20261203-223222-r1.json
+2026-12-03T21:33:44.510Z,bench/corpus2,1,claude-sonnet-5-5,medium,6,28554,45495,6107,80162,0.1798475,39889,13,8,0,tokens/bench-corpus2-20261203-223344-r1.json
+2026-12-03T21:34:25.336Z,bench/corpus2,2,claude-sonnet-5-5,medium,6,28576,45495,6064,80141,0.17950549999999998,41234,13,7,0,tokens/bench-corpus2-20261203-223425-r2.json

@@ -37,14 +37,21 @@
   - W4 : Élevée si un écouteur s'ajoute à chaque interaction sur une cible durable.
   - G4 : Élevée si le calcul répété est proportionnel aux données (ex. sérialisation par destinataire).
   - G8 : copie d'accumulateur = O(n²) ; objet recréé sur une collection petite et bornée → Faible.
+- Plan de fin de nuit validé et ajusté (`docs/plan.md`, AGENTS.md : MVP, décisions, table
+  « Qui écrit quoi »).
+- Élément 1 du plan : `tools/mesure-tokens.mjs` (analyse `claude -p` à l'aveugle dans un dossier
+  temporaire, `--restricted`, skill chargé en plugin, tokens séparés neufs / cache / sortie).
+  3 analyses de `bench/corpus2` (Sonnet, effort medium) : 8, 8, 7 trouvés, 0 fausse alerte ;
+  médiane 80 141 tokens (écart 0,6 %), 40 s, 0,18 $ en équivalent API. Sans skill : 42 581 tokens,
+  8 problèmes cités en revue libre. Détail : `docs/resultats/tokens/README.md`.
 
 ## Reste
-- Suivre `docs/plan.md` (validé par l'humain) : indispensables d'abord (mesure des tokens,
-  scripts de mesure avant/après, corrections sûres, campagne open source), puis rentabilité,
-  pré-filtre sans IA, bonus.
-- Mesurer les gains sur le corpus (corrections appliquées + script de mesure).
+- Suivre `docs/plan.md` : élément 5 (corrections sûres) puis campagne json-server et
+  http-server dès la présélection de Codex ; ensuite commits « perf » historiques.
+- Codex : présélection des projets, harnais de mesure minimal (`tools/bench/`).
+- À valider par l'humain : règle G5 « médias, enregistrements et fichiers fournis par
+  l'utilisateur = taille non bornée » (la 3e analyse a mis `recording-transfer.js:6` en candidat).
 - Copier le code du musée dans `cibles/musee/`, l'analyser, proposer les corrections, mesurer.
-- Choisir et analyser 1-2 projets open source (`cibles/<nom>/`).
 - Rédiger `docs/restitution.md`.
 
 ## Décisions
@@ -56,3 +63,6 @@
   elle l'est sous G1 seulement si la chaîne est retraitée en entier à chaque tour.
 - Les 5 remarques de la relecture adverse de Codex sont acceptées (décision humaine).
 - `/greenskill-analyser` seul produit le rapport ; « réduis la consommation de… » produit aussi les corrections.
+- Mesure des tokens : `--restricted` garantit l'aveugle mais ignore les skills de projet ; le skill
+  est donc chargé en plugin (`/greenskill:greenskill-analyser`, mêmes fichiers).
+- Modèle des mesures : `sonnet` par défaut pour ménager le quota Pro (choix de Claude, à confirmer).
