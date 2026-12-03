@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 // Mesure le coût en tokens d'une analyse GreenSkill lancée en mode non interactif.
 //
-//   node tools/mesure-tokens.mjs <cible> [--runs 1] [--model sonnet] [--effort medium]
-//                                [--budget 5] [--delai 30] [--sortie docs/resultats/tokens]
+//   node tools/mesure-tokens.mjs <cible> [--sans-skill] [--runs 1] [--model sonnet]
+//                                [--effort medium] [--budget 5] [--delai 30]
+//                                [--exclure test,docs] [--sortie docs/resultats/tokens]
 //                                [--essai] [--garder]
+//
+// --sans-skill : même analyse, mêmes options, mais sans le skill, avec un prompt neutre qui
+// demande les mêmes champs que le rapport du skill (ligne de base de la comparaison).
+// --exclure : noms de fichiers ou dossiers à ne pas copier, en plus des exclusions fixes.
 //
 // Évaluation à l'aveugle : l'analyse tourne dans un dossier temporaire qui ne contient que
 // le skill et une copie de la cible, sans fichier de réponses (answer-key*), sans .git ni
@@ -33,8 +38,11 @@ const SKILL = path.join(RACINE, '.claude', 'skills', 'greenskill-analyser');
 const PLUGIN = '.greenskill-plugin'; // dossier du plugin, dans le dossier temporaire
 const COMMANDE = 'greenskill:greenskill-analyser'; // nom du skill une fois chargé en plugin
 const EFFORTS = ['low', 'medium', 'high', 'xhigh']; // pas de `max` : décision AGENTS.md (quotas)
-const EXCLUS = (nom) => /^answer-key/i.test(nom) || ['.git', 'node_modules', 'coverage'].includes(nom);
 const GRAVITES = ['Critique', 'Élevée', 'Moyenne', 'Faible'];
+const PROMPT_SANS_SKILL = (cible) => `Analyse le code de ${cible} : repère les structures qui `
+  + 'surconsomment des ressources (CPU, mémoire, entrées/sorties, réseau, poids de page). '
+  + 'Pour chaque problème, donne le fichier, la ligne, la gravité, le problème, la correction '
+  + 'proposée et le gain attendu. Ne modifie aucun fichier.';
 
 function arreter(message) {
   console.error(`mesure-tokens : ${message}`);
@@ -50,10 +58,18 @@ const { values: opts, positionals } = parseArgs({
     budget: { type: 'string', default: '5' },
     delai: { type: 'string', default: '30' },
     sortie: { type: 'string', default: path.join(RACINE, 'docs', 'resultats', 'tokens') },
+    exclure: { type: 'string', default: '' },
+    'sans-skill': { type: 'boolean', default: false },
     essai: { type: 'boolean', default: false },
     garder: { type: 'boolean', default: false },
   },
 });
+
+const sansSkill = opts['sans-skill'];
+const mode = sansSkill ? 'sans-skill' : 'avec-skill';
+const exclusionsChoisies = opts.exclure.split(',').map((nom) => nom.trim()).filter(Boolean);
+const EXCLUS = (nom) => /^answer-key/i.test(nom)
+  || ['.git', 'node_modules', 'coverage', ...exclusionsChoisies].includes(nom);
 
 if (positionals.length !== 1) arreter('indique une seule cible (dossier ou fichier).');
 const runs = Number(opts.runs);
@@ -83,10 +99,12 @@ function environnementPropre() {
 
 async function preparerDossier() {
   const travail = await mkdtemp(path.join(tmpdir(), 'greenskill-mesure-'));
-  const plugin = path.join(travail, PLUGIN);
-  await mkdir(path.join(plugin, '.claude-plugin'), { recursive: true });
-  await writeFile(path.join(plugin, '.claude-plugin', 'plugin.json'), '{ "name": "greenskill", "version": "0.0.0" }\n');
-  await cp(SKILL, path.join(plugin, 'skills', 'greenskill-analyser'), { recursive: true });
+  if (!sansSkill) {
+    const plugin = path.join(travail, PLUGIN);
+    await mkdir(path.join(plugin, '.claude-plugin'), { recursive: true });
+    await writeFile(path.join(plugin, '.claude-plugin', 'plugin.json'), '{ "name": "greenskill", "version": "0.0.0" }\n');
+    await cp(SKILL, path.join(plugin, 'skills', 'greenskill-analyser'), { recursive: true });
+  }
   const filtre = (source) => !EXCLUS(path.basename(source));
   await cp(cible, path.join(travail, nomCible), { recursive: true, filter: filtre });
   return travail;
@@ -110,8 +128,8 @@ function argumentsClaude(prompt, travail) {
     '--model', opts.model,
     '--effort', opts.effort,
     '--restricted', '--strict-mcp-config',
-    '--plugin-dir', path.join(travail, PLUGIN),
-    '--tools', 'Read,Grep,Glob,Skill',
+    ...(sansSkill ? [] : ['--plugin-dir', path.join(travail, PLUGIN)]),
+    '--tools', sansSkill ? 'Read,Grep,Glob' : 'Read,Grep,Glob,Skill',
     '--no-session-persistence',
     '--max-budget-usd', opts.budget,
   ];
@@ -136,11 +154,18 @@ function horsCopie(chemin, travail) {
   return relatif.startsWith('..') || path.isAbsolute(relatif);
 }
 
+// Indicateur rapide (le vrai score vient du verdict à l'aveugle) : lignes numérotées du tableau
+// du skill, ou à défaut lignes de données de tous les tableaux (rapport libre sans skill).
 function lireRapport(texte = '') {
-  const lignes = texte.split(/\r?\n/).filter((l) => /^\|\s*\d+\s*\|/.test(l));
+  const toutes = texte.split(/\r?\n/);
+  let lignes = toutes.filter((l) => /^\|\s*\d+\s*\|/.test(l));
+  if (lignes.length === 0) {
+    const separateur = (l) => /^\|[\s|:-]+\|?\s*$/.test(l);
+    lignes = toutes.filter((l, i) => l.startsWith('|') && !separateur(l) && !separateur(toutes[i + 1] ?? ''));
+  }
   const gravites = Object.fromEntries(GRAVITES.map((g) => [g, 0]));
   for (const ligne of lignes) {
-    const cellules = ligne.split('|').map((c) => c.trim());
+    const cellules = ligne.split('|').map((c) => c.trim().replace(/\*/g, ''));
     const gravite = GRAVITES.find((g) => cellules.includes(g));
     if (gravite) gravites[gravite] += 1;
   }
@@ -191,8 +216,9 @@ async function lancerAnalyse(travail, prompt, transcription) {
     try { evenement = JSON.parse(ligne); } catch { continue; }
     if (evenement.type === 'system' && evenement.subtype === 'init') {
       init = evenement;
-      if (!(init.skills ?? []).includes(COMMANDE)) {
-        erreurs += `skill ${COMMANDE} absent au démarrage : analyse coupée avant l'appel au modèle\n`;
+      const charge = (init.skills ?? []).includes(COMMANDE);
+      if (charge === sansSkill) { // avec skill : il doit être chargé ; sans skill : il ne doit pas l'être
+        erreurs += `skill ${COMMANDE} ${charge ? 'présent' : 'absent'} au démarrage (mode ${mode}) : analyse coupée avant l'appel au modèle\n`;
         enfant.kill();
         break;
       }
@@ -225,7 +251,8 @@ function mediane(valeurs) {
 
 async function main() {
   const estDossier = (await stat(cible)).isDirectory();
-  const prompt = `/${COMMANDE} ${nomCible}${estDossier ? '/' : ''}`;
+  const cibleAffichee = `${nomCible}${estDossier ? '/' : ''}`;
+  const prompt = sansSkill ? PROMPT_SANS_SKILL(cibleAffichee) : `/${COMMANDE} ${cibleAffichee}`;
   const mesures = [];
 
   for (let run = 1; run <= runs; run += 1) {
@@ -241,7 +268,7 @@ async function main() {
     }
 
     await mkdir(dossierSortie, { recursive: true });
-    const nom = `${slug}-${horodatage()}-r${run}`;
+    const nom = `${slug}-${mode}-${horodatage()}-r${run}`;
     const base = path.join(dossierSortie, nom);
     const debut = Date.now();
     const { code, init, resultat, outils, erreurs } = await lancerAnalyse(travail, prompt, `${base}.jsonl`);
@@ -263,10 +290,14 @@ async function main() {
 
     const mesure = {
       cible: cibleRelative,
+      mode,
       date: new Date(debut).toISOString(),
       run,
       runs,
-      parametres: { prompt, model: opts.model, effort: opts.effort, budget_usd: Number(opts.budget) },
+      parametres: {
+        prompt, model: opts.model, effort: opts.effort, budget_usd: Number(opts.budget), exclusions: exclusionsChoisies,
+      },
+      fichiers_copies: copies.length,
       claude_code: init?.claude_code_version ?? null,
       modeles: Object.keys(resultat.modelUsage ?? {}),
       outils_disponibles: init?.tools ?? null,
@@ -290,10 +321,10 @@ async function main() {
     await writeFile(`${base}.md`, resultat.result ?? '', 'utf8');
     await writeFile(`${base}.json`, `${JSON.stringify(mesure, null, 2)}\n`, 'utf8');
     if (!existsSync(csv)) {
-      await writeFile(csv, 'date,cible,run,modele,effort,entree_neuve,creation_cache,lecture_cache,sortie,total,cout_usd_equivalent_api,duree_ms,tours,problemes,hors_copie,fichier\n', 'utf8');
+      await writeFile(csv, 'date,cible,mode,run,modele,effort,entree_neuve,creation_cache,lecture_cache,sortie,total,cout_usd_equivalent_api,duree_ms,tours,problemes,hors_copie,fichier\n', 'utf8');
     }
     await appendFile(csv, [
-      mesure.date, mesure.cible, run, mesure.modeles.join('+') || opts.model, opts.effort,
+      mesure.date, mesure.cible, mode, run, mesure.modeles.join('+') || opts.model, opts.effort,
       tokens.entree_neuve, tokens.creation_cache, tokens.lecture_cache, tokens.sortie, tokens.total,
       mesure.cout_usd_equivalent_api ?? '', mesure.duree_ms, mesure.tours ?? '', rapport.problemes,
       mesure.acces_hors_copie.length, `tokens/${nom}.json`,
