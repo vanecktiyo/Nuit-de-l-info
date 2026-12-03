@@ -1,0 +1,72 @@
+diff --git a/src/server/mixins.js b/src/server/mixins.js
+index e99ce28..599de5f 100644
+--- a/src/server/mixins.js
++++ b/src/server/mixins.js
+@@ -12,20 +12,31 @@ module.exports = {
+ function getRemovable(db, opts) {
+   const _ = this
+   const removable = []
++  // Compiled once, on first use (same error as before if the suffix is invalid)
++  let foreignKeyRegExp
++  // Table name -> its ids as strings (see tableIds)
++  const idsByTable = new Map()
+   _.each(db, (coll, collName) => {
+     _.each(coll, (doc) => {
+       _.each(doc, (value, key) => {
+-        if (new RegExp(`${opts.foreignKeySuffix}$`).test(key)) {
++        foreignKeyRegExp =
++          foreignKeyRegExp || new RegExp(`${opts.foreignKeySuffix}$`)
++        if (foreignKeyRegExp.test(key)) {
+           // Remove foreign key suffix and pluralize it
+           // Example postId -> posts
+-          const refName = pluralize.plural(
+-            key.replace(new RegExp(`${opts.foreignKeySuffix}$`), ''),
+-          )
++          const refName = pluralize.plural(key.replace(foreignKeyRegExp, ''))
+           // Test if table exists
+           if (db[refName]) {
+             // Test if references is defined in table
+-            const ref = _.getById(db[refName], value)
+-            if (_.isUndefined(ref)) {
++            const ids = tableIds(_, idsByTable, db, refName)
++            const missing =
++              ids &&
++              value != null &&
++              typeof value !== 'object' &&
++              typeof value !== 'function'
++                ? !ids.has(value.toString())
++                : _.isUndefined(_.getById(db[refName], value))
++            if (missing) {
+               removable.push({ name: collName, id: doc.id })
+             }
+           }
+@@ -37,6 +48,29 @@ function getRemovable(db, opts) {
+   return removable
+ }
+ 
++// Ids of the table `refName` as `id.toString()`: same answer as `getById` for a
++// primitive value. null if the table is not an array or holds an id that is
++// null or not primitive (then `getById` is used).
++function tableIds(_, idsByTable, db, refName) {
++  if (!idsByTable.has(refName)) {
++    const table = db[refName]
++    const idProperty = _.__id()
++    let ids = Array.isArray(table) ? new Set() : null
++    for (const doc of ids ? table : []) {
++      if (_.has(doc, idProperty)) {
++        const id = doc[idProperty]
++        if (id == null || typeof id === 'object' || typeof id === 'function') {
++          ids = null
++          break
++        }
++        ids.add(id.toString())
++      }
++    }
++    idsByTable.set(refName, ids)
++  }
++  return idsByTable.get(refName)
++}
++
+ // Return incremented id or uuid
+ // Used to override lodash-id's createId with utils.createId
+ function createId(coll) {

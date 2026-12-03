@@ -1,0 +1,74 @@
+diff --git a/src/server/router/plural.js b/src/server/router/plural.js
+index 0e73dc3..64c7328 100644
+--- a/src/server/router/plural.js
++++ b/src/server/router/plural.js
+@@ -28,20 +28,52 @@ module.exports = (db, name, opts) => {
+   }
+ 
+   // Expand function used in GET /name and GET /name/id
+-  function expand(resource, e) {
++  // `indexes` (optional, one Map per request) keeps, for each expanded
++  // resource, its documents by id
++  function expand(resource, e, indexes) {
+     e &&
+       [].concat(e).forEach((innerResource) => {
+         const plural = pluralize(innerResource)
+         if (db.get(plural).value()) {
+           const prop = `${innerResource}${opts.foreignKeySuffix}`
+-          resource[innerResource] = db
+-            .get(plural)
+-            .getById(resource[prop])
+-            .value()
++          const id = resource[prop]
++          const index = indexes && indexById(indexes, plural)
++          resource[innerResource] =
++            index && id != null && typeof id !== 'object' && typeof id !== 'function'
++              ? index.get(id.toString())
++              : db.get(plural).getById(id).value()
+         }
+       })
+   }
+ 
++  // First document of `plural` for each `id.toString()`: same result as
++  // `.getById(id)` for a primitive id. null if the collection is not an array
++  // or holds an id that is null or not primitive (then `.getById` is used).
++  function indexById(indexes, plural) {
++    if (!indexes.has(plural)) {
++      const collection = db.get(plural).value()
++      const idProperty = db._.__id()
++      let index = Array.isArray(collection) ? new Map() : null
++      for (const doc of index ? collection : []) {
++        if (db._.has(doc, idProperty)) {
++          const value = doc[idProperty]
++          if (
++            value == null ||
++            typeof value === 'object' ||
++            typeof value === 'function'
++          ) {
++            index = null
++            break
++          }
++          const key = value.toString()
++          if (!index.has(key)) index.set(key, doc)
++        }
++      }
++      indexes.set(plural, index)
++    }
++    return indexes.get(plural)
++  }
++
+   // GET /name
+   // GET /name?q=
+   // GET /name?attr=&attr=
+@@ -218,9 +250,10 @@ module.exports = (db, name, opts) => {
+     }
+ 
+     // embed and expand
++    const expandIndexes = new Map()
+     chain = chain.cloneDeep().forEach(function (element) {
+       embed(element, _embed)
+-      expand(element, _expand)
++      expand(element, _expand, expandIndexes)
+     })
+ 
+     res.locals.data = chain.value()

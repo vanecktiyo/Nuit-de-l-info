@@ -1,0 +1,72 @@
+diff --git a/src/server/router/plural.js b/src/server/router/plural.js
+index 0e73dc3..ddb1b84 100644
+--- a/src/server/router/plural.js
++++ b/src/server/router/plural.js
+@@ -12,21 +12,50 @@ module.exports = (db, name, opts) => {
+   router.use(delay)
+ 
+   // Embed function used in GET /name and GET /name/id
+-  function embed(resource, e) {
++  // `indexes` (optional, one Map per request) keeps, for each embedded
++  // resource, its documents grouped by foreign key value
++  function embed(resource, e, indexes) {
+     e &&
+       [].concat(e).forEach((externalResource) => {
+         if (db.get(externalResource).value) {
+           const query = {}
+           const singularResource = pluralize.singular(name)
+-          query[`${singularResource}${opts.foreignKeySuffix}`] = resource.id
+-          resource[externalResource] = db
+-            .get(externalResource)
+-            .filter(query)
+-            .value()
++          const foreignKey = `${singularResource}${opts.foreignKeySuffix}`
++          query[foreignKey] = resource.id
++          const id = resource.id
++          const index =
++            indexes && groupByForeignKey(indexes, externalResource, foreignKey)
++          resource[externalResource] =
++            index &&
++            (id === null || (typeof id !== 'object' && typeof id !== 'function'))
++              ? (index.get(id) || []).slice()
++              : db.get(externalResource).filter(query).value()
+         }
+       })
+   }
+ 
++  // Documents of `externalResource` grouped by `foreignKey` value, in collection
++  // order: same result as `.filter({ [foreignKey]: id })` for a primitive id.
++  // null if the collection is not an array (then `.filter` is used).
++  function groupByForeignKey(indexes, externalResource, foreignKey) {
++    if (!indexes.has(externalResource)) {
++      const collection = db.get(externalResource).value()
++      let index = null
++      if (Array.isArray(collection)) {
++        index = new Map()
++        collection.forEach((doc) => {
++          if (doc != null && foreignKey in Object(doc)) {
++            const value = doc[foreignKey]
++            if (!index.has(value)) index.set(value, [])
++            index.get(value).push(doc)
++          }
++        })
++      }
++      indexes.set(externalResource, index)
++    }
++    return indexes.get(externalResource)
++  }
++
+   // Expand function used in GET /name and GET /name/id
+   function expand(resource, e) {
+     e &&
+@@ -218,8 +247,9 @@ module.exports = (db, name, opts) => {
+     }
+ 
+     // embed and expand
++    const embedIndexes = new Map()
+     chain = chain.cloneDeep().forEach(function (element) {
+-      embed(element, _embed)
++      embed(element, _embed, embedIndexes)
+       expand(element, _expand)
+     })
+ 
