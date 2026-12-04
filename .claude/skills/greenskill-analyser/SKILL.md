@@ -88,7 +88,7 @@ tout le contexte. Le catalogue ci-dessous suffit pour le rapport ; n'ouvre une f
 | W2 | Image trop lourde ou non dimensionnée | Image bien plus lourde que sa taille d'affichage (original affiché en petit, > 200 Ko), sans dimensions, ou sous le premier écran sans `loading="lazy"` | SVG ; WebP / AVIF à la bonne taille ; image principale du premier écran | Élevée |
 | W3 | `fetch` répété pour les mêmes données | Même URL chargée plusieurs fois, ou à chaque rendu / clic, pour des données stables | Cache déjà présent ; données qui changent | Élevée |
 | W4 | Écouteur, timer ou observer jamais retiré | Ajout sans retrait dans du code exécuté plusieurs fois | Posé une fois sur un élément qui vit toute la page | Moyenne ; Élevée s'il s'ajoute à chaque interaction sur une cible durable (`window`, `document`, `matchMedia`) |
-| W5 | Données rechargées à chaque page | Mêmes données chargées par chaque page ; statiques sans cache HTTP ou sans empreinte ; réponse générée (page de dossier, liste) recalculée et renvoyée en entier sans `ETag` / `Last-Modified` ni 304 | Données qui changent ; cache configuré | Moyenne |
+| W5 | Données rechargées à chaque page | Mêmes données chargées par chaque page ; statiques sans cache HTTP ou sans empreinte | Données qui changent ; cache configuré | Moyenne |
 | W6 | Bundle JS trop gros | Bibliothèque lourde importée entière, dépendance inutilisée, pas d'`import()` pour le rare, pas de minification | Bibliothèque largement utilisée ; import ciblé | Élevée |
 | W7 | Événement haute fréquence non limité | Gestionnaire de `scroll`, `resize`, `mousemove`, `input`… qui calcule, touche le DOM ou fait un `fetch`, sans `debounce`, `throttle` ni `requestAnimationFrame` | Déjà limité ; travail trivial | Moyenne |
 
