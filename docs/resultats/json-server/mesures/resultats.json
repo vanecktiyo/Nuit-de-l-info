@@ -1,0 +1,859 @@
+{
+  "date": "2026-12-04T00:06:24.305Z",
+  "node": "v24.12.0",
+  "repetitions": 3,
+  "resultats": [
+    {
+      "correction": "embed-index",
+      "chemin": "/posts?_embed=comments",
+      "taille": "petit",
+      "requetes": 30,
+      "chauffe": 3,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 27.555763333333328,
+        "pic_rss_mo": 74,
+        "octets": 3022830
+      },
+      "apres": {
+        "ms_par_requete": 25.47435333333333,
+        "pic_rss_mo": 73,
+        "octets": 3022830
+      },
+      "facteur": 1.0817060976098052,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 759.0923,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68268032,
+            "rssFinOctets": 76087296,
+            "picRssDepuisDemarrageOctets": 76853248
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 764.2305999999999,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68280320,
+            "rssFinOctets": 76201984,
+            "picRssDepuisDemarrageOctets": 77352960
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 826.6728999999998,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68788224,
+            "rssFinOctets": 76218368,
+            "picRssDepuisDemarrageOctets": 77180928
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 755.6588999999999,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68870144,
+            "rssFinOctets": 75935744,
+            "picRssDepuisDemarrageOctets": 77004800
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 883.1617000000001,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68251648,
+            "rssFinOctets": 76218368,
+            "picRssDepuisDemarrageOctets": 77197312
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 1000.7954000000004,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3022830,
+            "rssDebutOctets": 68870144,
+            "rssFinOctets": 75218944,
+            "picRssDepuisDemarrageOctets": 76840960
+          }
+        }
+      ]
+    },
+    {
+      "correction": "expand-index",
+      "chemin": "/comments?_expand=post",
+      "taille": "petit",
+      "requetes": 30,
+      "chauffe": 3,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 49.54166000000001,
+        "pic_rss_mo": 74,
+        "octets": 4689810
+      },
+      "apres": {
+        "ms_par_requete": 30.99628000000001,
+        "pic_rss_mo": 76,
+        "octets": 4689810
+      },
+      "facteur": 1.5983098616995328,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1709.9894,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 74252288,
+            "rssFinOctets": 77103104,
+            "picRssDepuisDemarrageOctets": 77262848
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 998.9384,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 71999488,
+            "rssFinOctets": 77684736,
+            "picRssDepuisDemarrageOctets": 79249408
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1403.8255,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 75067392,
+            "rssFinOctets": 76972032,
+            "picRssDepuisDemarrageOctets": 77299712
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 923.8909000000003,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 71532544,
+            "rssFinOctets": 77434880,
+            "picRssDepuisDemarrageOctets": 78876672
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1486.2498000000003,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 74866688,
+            "rssFinOctets": 76296192,
+            "picRssDepuisDemarrageOctets": 76738560
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 929.8884000000003,
+            "requetesHttp": 30,
+            "octetsDeReponse": 4689810,
+            "rssDebutOctets": 72019968,
+            "rssFinOctets": 77709312,
+            "picRssDepuisDemarrageOctets": 79564800
+          }
+        }
+      ]
+    },
+    {
+      "correction": "suppression-cascade",
+      "chemin": "/posts/1",
+      "methode": "DELETE",
+      "taille": "petit",
+      "requetes": 1,
+      "chauffe": 0,
+      "mesures": 5,
+      "avant": {
+        "ms_par_requete": 91.38420000000008,
+        "pic_rss_mo": 66,
+        "octets": 2
+      },
+      "apres": {
+        "ms_par_requete": 48.329800000000205,
+        "pic_rss_mo": 65,
+        "octets": 2
+      },
+      "facteur": 1.890845813556019,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 91.38420000000008,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 66957312,
+            "rssFinOctets": 68530176,
+            "picRssDepuisDemarrageOctets": 68968448
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 48.329800000000205,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 66973696,
+            "rssFinOctets": 67702784,
+            "picRssDepuisDemarrageOctets": 68493312
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 99.98509999999999,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 66842624,
+            "rssFinOctets": 68714496,
+            "picRssDepuisDemarrageOctets": 68714496
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 62.20600000000013,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67129344,
+            "rssFinOctets": 68501504,
+            "picRssDepuisDemarrageOctets": 68743168
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 102.95299999999997,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 66744320,
+            "rssFinOctets": 68362240,
+            "picRssDepuisDemarrageOctets": 68562944
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 51.321899999999914,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67112960,
+            "rssFinOctets": 68558848,
+            "picRssDepuisDemarrageOctets": 68661248
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 80.13690000000008,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 66994176,
+            "rssFinOctets": 68698112,
+            "picRssDepuisDemarrageOctets": 69312512
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 46.42020000000002,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67186688,
+            "rssFinOctets": 68329472,
+            "picRssDepuisDemarrageOctets": 68755456
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 80.25000000000011,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67506176,
+            "rssFinOctets": 68845568,
+            "picRssDepuisDemarrageOctets": 69464064
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 47.22499999999991,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67084288,
+            "rssFinOctets": 68153344,
+            "picRssDepuisDemarrageOctets": 68599808
+          }
+        }
+      ]
+    },
+    {
+      "correction": "embed-index",
+      "chemin": "/posts?_embed=comments",
+      "taille": "moyen",
+      "requetes": 10,
+      "chauffe": 2,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 211.76785999999998,
+        "pic_rss_mo": 80,
+        "octets": 10393180
+      },
+      "apres": {
+        "ms_par_requete": 52.780469999999966,
+        "pic_rss_mo": 84,
+        "octets": 10393180
+      },
+      "facteur": 4.012238996734969,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 2106.4336999999996,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 74428416,
+            "rssFinOctets": 81530880,
+            "picRssDepuisDemarrageOctets": 84209664
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 434.2406000000001,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 73216000,
+            "rssFinOctets": 81174528,
+            "picRssDepuisDemarrageOctets": 87687168
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 2117.6785999999997,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 74604544,
+            "rssFinOctets": 81461248,
+            "picRssDepuisDemarrageOctets": 84213760
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 527.8046999999997,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 73306112,
+            "rssFinOctets": 81317888,
+            "picRssDepuisDemarrageOctets": 87855104
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 2388.252,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 74342400,
+            "rssFinOctets": 82333696,
+            "picRssDepuisDemarrageOctets": 83869696
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 644.6669999999995,
+            "requetesHttp": 10,
+            "octetsDeReponse": 10393180,
+            "rssDebutOctets": 73154560,
+            "rssFinOctets": 81371136,
+            "picRssDepuisDemarrageOctets": 87760896
+          }
+        }
+      ]
+    },
+    {
+      "correction": "expand-index",
+      "chemin": "/comments?_expand=post",
+      "taille": "moyen",
+      "requetes": 10,
+      "chauffe": 2,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 1109.4821900000002,
+        "pic_rss_mo": 105,
+        "octets": 16128290
+      },
+      "apres": {
+        "ms_par_requete": 119.48862000000008,
+        "pic_rss_mo": 103,
+        "octets": 16128290
+      },
+      "facteur": 9.28525402670145,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 11094.8219,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 82399232,
+            "rssFinOctets": 109985792,
+            "picRssDepuisDemarrageOctets": 110780416
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 1194.8862000000008,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 78852096,
+            "rssFinOctets": 104120320,
+            "picRssDepuisDemarrageOctets": 107540480
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 10113.1668,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 83271680,
+            "rssFinOctets": 109723648,
+            "picRssDepuisDemarrageOctets": 109826048
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 1115.4228999999996,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 78589952,
+            "rssFinOctets": 104411136,
+            "picRssDepuisDemarrageOctets": 107712512
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 11569.4414,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 82657280,
+            "rssFinOctets": 110047232,
+            "picRssDepuisDemarrageOctets": 110333952
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 1209.2921000000024,
+            "requetesHttp": 10,
+            "octetsDeReponse": 16128290,
+            "rssDebutOctets": 79028224,
+            "rssFinOctets": 104341504,
+            "picRssDepuisDemarrageOctets": 107716608
+          }
+        }
+      ]
+    },
+    {
+      "correction": "suppression-cascade",
+      "chemin": "/posts/1",
+      "methode": "DELETE",
+      "taille": "moyen",
+      "requetes": 1,
+      "chauffe": 0,
+      "mesures": 5,
+      "avant": {
+        "ms_par_requete": 1437.5692000000001,
+        "pic_rss_mo": 75,
+        "octets": 2
+      },
+      "apres": {
+        "ms_par_requete": 147.3497000000002,
+        "pic_rss_mo": 71,
+        "octets": 2
+      },
+      "facteur": 9.756173239579029,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1437.5692000000001,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67661824,
+            "rssFinOctets": 77766656,
+            "picRssDepuisDemarrageOctets": 79482880
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 123.52369999999974,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67342336,
+            "rssFinOctets": 72949760,
+            "picRssDepuisDemarrageOctets": 73854976
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1387.6637,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67514368,
+            "rssFinOctets": 77549568,
+            "picRssDepuisDemarrageOctets": 79212544
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 145.52970000000005,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67690496,
+            "rssFinOctets": 73441280,
+            "picRssDepuisDemarrageOctets": 73990144
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1798.0121,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67158016,
+            "rssFinOctets": 77651968,
+            "picRssDepuisDemarrageOctets": 79052800
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 150.70820000000003,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67686400,
+            "rssFinOctets": 73220096,
+            "picRssDepuisDemarrageOctets": 74080256
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1324.8580000000002,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67334144,
+            "rssFinOctets": 77578240,
+            "picRssDepuisDemarrageOctets": 78995456
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 147.3497000000002,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 68005888,
+            "rssFinOctets": 73396224,
+            "picRssDepuisDemarrageOctets": 73977856
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 1541.4188,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 67358720,
+            "rssFinOctets": 77570048,
+            "picRssDepuisDemarrageOctets": 79089664
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 151.4137999999998,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 68026368,
+            "rssFinOctets": 73318400,
+            "picRssDepuisDemarrageOctets": 73711616
+          }
+        }
+      ]
+    },
+    {
+      "correction": "embed-index",
+      "chemin": "/posts?_embed=comments",
+      "taille": "grand",
+      "requetes": 3,
+      "chauffe": 1,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 1650.1465333333333,
+        "pic_rss_mo": 86,
+        "octets": 9567141
+      },
+      "apres": {
+        "ms_par_requete": 124.9435999999999,
+        "pic_rss_mo": 92,
+        "octets": 9567141
+      },
+      "facteur": 13.20713132432021,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 4784.8721000000005,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 83959808,
+            "rssFinOctets": 88064000,
+            "picRssDepuisDemarrageOctets": 90214400
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 406.1311000000005,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 73846784,
+            "rssFinOctets": 96595968,
+            "picRssDepuisDemarrageOctets": 96595968
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 5065.2968,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 83611648,
+            "rssFinOctets": 82051072,
+            "picRssDepuisDemarrageOctets": 90005504
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 374.8307999999997,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 73777152,
+            "rssFinOctets": 96890880,
+            "picRssDepuisDemarrageOctets": 96890880
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 4950.4396,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 84004864,
+            "rssFinOctets": 82030592,
+            "picRssDepuisDemarrageOctets": 90099712
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-embed-index",
+            "dureeMs": 362.33970000000045,
+            "requetesHttp": 3,
+            "octetsDeReponse": 9567141,
+            "rssDebutOctets": 73879552,
+            "rssFinOctets": 96641024,
+            "picRssDepuisDemarrageOctets": 96677888
+          }
+        }
+      ]
+    },
+    {
+      "correction": "expand-index",
+      "chemin": "/comments?_expand=post",
+      "taille": "grand",
+      "requetes": 3,
+      "chauffe": 1,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 8869.662999999999,
+        "pic_rss_mo": 115,
+        "octets": 14848896
+      },
+      "apres": {
+        "ms_par_requete": 337.46560000000073,
+        "pic_rss_mo": 115,
+        "octets": 14848896
+      },
+      "facteur": 26.283161898575674,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 28724.6822,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 93204480,
+            "rssFinOctets": 120938496,
+            "picRssDepuisDemarrageOctets": 120995840
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 1012.3968000000023,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 92561408,
+            "rssFinOctets": 120299520,
+            "picRssDepuisDemarrageOctets": 120324096
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 26608.988999999998,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 92286976,
+            "rssFinOctets": 120713216,
+            "picRssDepuisDemarrageOctets": 120713216
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 982.2592000000004,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 93356032,
+            "rssFinOctets": 120430592,
+            "picRssDepuisDemarrageOctets": 120492032
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 25411.5771,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 92631040,
+            "rssFinOctets": 120229888,
+            "picRssDepuisDemarrageOctets": 120250368
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-expand-index",
+            "dureeMs": 1070.2929000000004,
+            "requetesHttp": 3,
+            "octetsDeReponse": 14848896,
+            "rssDebutOctets": 93011968,
+            "rssFinOctets": 121233408,
+            "picRssDepuisDemarrageOctets": 121290752
+          }
+        }
+      ]
+    },
+    {
+      "correction": "suppression-cascade",
+      "chemin": "/posts/1",
+      "methode": "DELETE",
+      "taille": "grand",
+      "requetes": 1,
+      "chauffe": 0,
+      "mesures": 5,
+      "avant": {
+        "ms_par_requete": 9256.912999999999,
+        "pic_rss_mo": 78,
+        "octets": 2
+      },
+      "apres": {
+        "ms_par_requete": 244.8726999999999,
+        "pic_rss_mo": 77,
+        "octets": 2
+      },
+      "facteur": 37.80296047701521,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 11508.969000000001,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70373376,
+            "rssFinOctets": 79667200,
+            "picRssDepuisDemarrageOctets": 81391616
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 240.8163000000004,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70184960,
+            "rssFinOctets": 80105472,
+            "picRssDepuisDemarrageOctets": 80535552
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 9221.6778,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70455296,
+            "rssFinOctets": 79994880,
+            "picRssDepuisDemarrageOctets": 81817600
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 246.78169999999955,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70365184,
+            "rssFinOctets": 80007168,
+            "picRssDepuisDemarrageOctets": 80752640
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 8885.201,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70209536,
+            "rssFinOctets": 79958016,
+            "picRssDepuisDemarrageOctets": 81412096
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 265.2064999999984,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70410240,
+            "rssFinOctets": 79855616,
+            "picRssDepuisDemarrageOctets": 80613376
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 9256.912999999999,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70529024,
+            "rssFinOctets": 79704064,
+            "picRssDepuisDemarrageOctets": 81338368
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 224.34820000000036,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70488064,
+            "rssFinOctets": 79998976,
+            "picRssDepuisDemarrageOctets": 80629760
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/json-server-avant",
+            "dureeMs": 10603.2215,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70238208,
+            "rssFinOctets": 80048128,
+            "picRssDepuisDemarrageOctets": 81702912
+          },
+          "apres": {
+            "dossier": "cibles/json-server-apres-suppression-cascade",
+            "dureeMs": 244.8726999999999,
+            "requetesHttp": 1,
+            "octetsDeReponse": 2,
+            "rssDebutOctets": 70144000,
+            "rssFinOctets": 80470016,
+            "picRssDepuisDemarrageOctets": 80891904
+          }
+        }
+      ]
+    }
+  ]
+}
