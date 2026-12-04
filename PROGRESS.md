@@ -116,6 +116,8 @@
 - Ne jamais supprimer à la main un worktree qui contient la jonction `node_modules` : retirer la jonction
   d'abord (comme le fait `verifier-correction`), sinon le contenu de la cible est effacé (arrivé à 1 h 27
   sur `cibles/http-server-avant`, restauré par robocopy depuis `cibles/http-server`, lu seulement).
+- Ajouts de la v2 (G12, compléments G3, G6, G8, G11, W5) : gardés au catalogue pendant leur validation
+  a posteriori par Codex (décision humaine) ; ceux qu'il refuse en sont retirés.
 - Patterns candidats (décision humaine) : un hors-catalogue est enregistré à chaque analyse, n'entre au
   catalogue qu'après revue de Codex et accord humain, jamais pendant une campagne. Pendant une mesure
   (`claude -p` sans écriture), je reporte moi-même les candidats depuis le rapport. Le fichier des
