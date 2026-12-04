@@ -1,8 +1,40 @@
 diff --git a/src/server/mixins.js b/src/server/mixins.js
-index e99ce28..599de5f 100644
+index e99ce28..b780f49 100644
 --- a/src/server/mixins.js
 +++ b/src/server/mixins.js
-@@ -12,20 +12,31 @@ module.exports = {
+@@ -1,5 +1,6 @@
+ const { nanoid } = require('nanoid')
+ const pluralize = require('pluralize')
++const { types } = require('util')
+ 
+ module.exports = {
+   getRemovable,
+@@ -7,25 +8,53 @@ module.exports = {
+   deepQuery,
+ }
+ 
++// True when reading `doc[key]` runs no code: `doc` is an ordinary object (not a
++// proxy, prototype Object.prototype or null) and `key` is absent or an own data
++// property. The id sets below are built only when this holds; otherwise
++// `getById` is used, so that accessors are read as before.
++function isPlainData(doc, key) {
++  if (doc === null || typeof doc !== 'object' || types.isProxy(doc)) {
++    return false
++  }
++  const proto = Object.getPrototypeOf(doc)
++  if (proto !== Object.prototype && proto !== null) return false
++  const descriptor = Object.getOwnPropertyDescriptor(doc, key)
++  return descriptor ? 'value' in descriptor : !(key in Object.prototype)
++}
++
++function isPrimitive(value) {
++  return (
++    value === null || (typeof value !== 'object' && typeof value !== 'function')
++  )
++}
++
+ // Returns document ids that have unsatisfied relations
+ // Example: a comment that references a post that doesn't exist
  function getRemovable(db, opts) {
    const _ = this
    const removable = []
@@ -30,36 +62,39 @@ index e99ce28..599de5f 100644
 -            if (_.isUndefined(ref)) {
 +            const ids = tableIds(_, idsByTable, db, refName)
 +            const missing =
-+              ids &&
-+              value != null &&
-+              typeof value !== 'object' &&
-+              typeof value !== 'function'
++              ids && value != null && isPrimitive(value)
 +                ? !ids.has(value.toString())
 +                : _.isUndefined(_.getById(db[refName], value))
 +            if (missing) {
                removable.push({ name: collName, id: doc.id })
              }
            }
-@@ -37,6 +48,29 @@ function getRemovable(db, opts) {
+@@ -37,6 +66,35 @@ function getRemovable(db, opts) {
    return removable
  }
  
 +// Ids of the table `refName` as `id.toString()`: same answer as `getById` for a
-+// primitive value. null if the table is not an array or holds an id that is
-+// null or not primitive (then `getById` is used).
++// primitive value. null (then `getById` is used) unless the table is an array
++// of plain data documents whose ids, when present, are primitive and not null.
 +function tableIds(_, idsByTable, db, refName) {
 +  if (!idsByTable.has(refName)) {
-+    const table = db[refName]
 +    const idProperty = _.__id()
-+    let ids = Array.isArray(table) ? new Set() : null
-+    for (const doc of ids ? table : []) {
-+      if (_.has(doc, idProperty)) {
++    const table = isPlainData(db, refName) ? db[refName] : null
++    let ids =
++      Array.isArray(table) && !types.isProxy(table) && !/[.[]/.test(idProperty)
++        ? new Set()
++        : null
++    for (let i = 0; ids && i < table.length; i++) {
++      const doc = table[i]
++      if (!isPlainData(doc, idProperty)) {
++        ids = null
++      } else if (Object.prototype.hasOwnProperty.call(doc, idProperty)) {
 +        const id = doc[idProperty]
-+        if (id == null || typeof id === 'object' || typeof id === 'function') {
++        if (id == null || !isPrimitive(id)) {
 +          ids = null
-+          break
++        } else {
++          ids.add(id.toString())
 +        }
-+        ids.add(id.toString())
 +      }
 +    }
 +    idsByTable.set(refName, ids)

@@ -1,0 +1,86 @@
+diff --git a/lib/core/index.js b/lib/core/index.js
+index 920e55b..cae1360 100644
+--- a/lib/core/index.js
++++ b/lib/core/index.js
+@@ -18,6 +18,40 @@ const htmlEncodingSniffer = require('html-encoding-sniffer');
+ 
+ let httpServerCore = null;
+ 
++// html-encoding-sniffer looks at the first 1024 bytes only (plus 5 bytes of
++// lookahead): a 4 KiB prefix gives the same encoding as the whole file.
++const SNIFF_PREFIX_BYTES = 4096;
++// Text files up to this size are still read whole and sent from memory (one
++// open, as before); larger ones are sniffed on a prefix and streamed from disk.
++const WHOLE_FILE_MAX_BYTES = 1024 * 1024;
++
++function readPrefix(file, size) {
++  const prefix = Buffer.alloc(Math.min(size, SNIFF_PREFIX_BYTES));
++  const fd = fs.openSync(file, 'r');
++  try {
++    const bytesRead = fs.readSync(fd, prefix, 0, prefix.length, 0);
++    return prefix.subarray(0, bytesRead);
++  } finally {
++    fs.closeSync(fd);
++  }
++}
++
++// Destroy `stream` when the client goes away before the end of the response:
++// pipe() does not destroy its source when the destination closes early. Under
++// union, `res` wraps the http response and does not re-emit its 'close'
++// event: listen on the raw response. If the client already left (while the
++// file was being stat'ed), destroy the stream at once.
++function destroyOnClose(res, stream) {
++  const rawRes = res.response || res;
++  if (rawRes.destroyed) {
++    stream.destroy();
++  } else {
++    rawRes.on('close', () => {
++      stream.destroy();
++    });
++  }
++}
++
+ function decodePathname(pathname) {
+   const pieces = pathname.replace(/\\/g, '/').split('/');
+ 
+@@ -238,12 +272,15 @@ module.exports = function createMiddleware(_dir, _options) {
+       let stream = null;
+       if (contentType && isTextFile(contentType)) {
+         if (stat.size < buffer.constants.MAX_LENGTH) {
+-          const bytes = fs.readFileSync(file);
+-          const sniffedEncoding = htmlEncodingSniffer(bytes, {
++          // Large file: sniff a prefix only, the file is streamed below.
++          const bytes = stat.size <= WHOLE_FILE_MAX_BYTES ? fs.readFileSync(file) : null;
++          const sniffedEncoding = htmlEncodingSniffer(bytes || readPrefix(file, stat.size), {
+             defaultEncoding: 'UTF-8'
+           });
+           contentType += `; charset=${sniffedEncoding}`;
+-          stream = Readable.from(bytes)
++          if (bytes) {
++            stream = Readable.from(bytes)
++          }
+         } else {
+           // Assume text types are utf8
+           contentType += '; charset=UTF-8';
+@@ -289,9 +326,7 @@ module.exports = function createMiddleware(_dir, _options) {
+         fstream.on('error', (err) => {
+           status['500'](res, next, { error: err });
+         });
+-        res.on('close', () => {
+-          fstream.destroy();
+-        });
++        destroyOnClose(res, fstream);
+         res.writeHead(206, {
+           'Content-Range': `bytes ${start}-${end}/${total}`,
+           'Accept-Ranges': 'bytes',
+@@ -338,9 +373,7 @@ module.exports = function createMiddleware(_dir, _options) {
+       stream.on('error', (err) => {
+         status['500'](res, next, { error: err });
+       });
+-      stream.on('close', () => {
+-        stream.destroy();
+-      })
++      destroyOnClose(res, stream);
+     }
+ 
+ 

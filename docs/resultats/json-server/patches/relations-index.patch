@@ -1,0 +1,173 @@
+diff --git a/src/server/router/plural.js b/src/server/router/plural.js
+index 0e73dc3..6e80b2b 100644
+--- a/src/server/router/plural.js
++++ b/src/server/router/plural.js
+@@ -5,6 +5,39 @@ const write = require('./write')
+ const getFullURL = require('./get-full-url')
+ const utils = require('../utils')
+ const delay = require('./delay')
++const { types } = require('util')
++
++// True when reading `doc[key]` runs no code: `doc` is an ordinary object (not a
++// proxy, prototype Object.prototype or null) and `key` is absent or an own data
++// property. Indexes are built only when this holds for every document of a
++// collection; otherwise the original lookups are used, so that accessors are
++// read in the same order and number of times as before.
++function isPlainData(doc, key) {
++  if (doc === null || typeof doc !== 'object' || types.isProxy(doc)) {
++    return false
++  }
++  const proto = Object.getPrototypeOf(doc)
++  if (proto !== Object.prototype && proto !== null) return false
++  const descriptor = Object.getOwnPropertyDescriptor(doc, key)
++  return descriptor ? 'value' in descriptor : !(key in Object.prototype)
++}
++
++function isPrimitive(value) {
++  return (
++    value === null || (typeof value !== 'object' && typeof value !== 'function')
++  )
++}
++
++// `db.get(name).value()` when it is a plain array read without running code
++// (`name` a simple key of a plain state object), else null.
++function plainCollection(db, name) {
++  const state = db.getState()
++  if (/[.[]/.test(name) || !isPlainData(state, name)) return null
++  const collection = state[name]
++  return Array.isArray(collection) && !types.isProxy(collection)
++    ? collection
++    : null
++}
+ 
+ module.exports = (db, name, opts) => {
+   // Create router
+@@ -12,36 +45,98 @@ module.exports = (db, name, opts) => {
+   router.use(delay)
+ 
+   // Embed function used in GET /name and GET /name/id
+-  function embed(resource, e) {
++  // `indexes` (optional, one Map per request) keeps, for each embedded
++  // resource, its documents grouped by foreign key value
++  function embed(resource, e, indexes) {
+     e &&
+       [].concat(e).forEach((externalResource) => {
+         if (db.get(externalResource).value) {
+           const query = {}
+           const singularResource = pluralize.singular(name)
+-          query[`${singularResource}${opts.foreignKeySuffix}`] = resource.id
+-          resource[externalResource] = db
+-            .get(externalResource)
+-            .filter(query)
+-            .value()
++          const foreignKey = `${singularResource}${opts.foreignKeySuffix}`
++          const id = resource.id
++          query[foreignKey] = id
++          const index =
++            indexes &&
++            isPrimitive(id) &&
++            groupByForeignKey(indexes, externalResource, foreignKey)
++          resource[externalResource] = index
++            ? (index.get(id) || []).slice()
++            : db.get(externalResource).filter(query).value()
+         }
+       })
+   }
+ 
++  // Documents of `externalResource` grouped by `foreignKey` value, in collection
++  // order: same result as `.filter({ [foreignKey]: id })` for a primitive id.
++  // null (then `.filter` is used) unless the collection is an array of plain
++  // data documents.
++  function groupByForeignKey(indexes, externalResource, foreignKey) {
++    if (!indexes.has(externalResource)) {
++      const collection = plainCollection(db, externalResource)
++      let index = collection ? new Map() : null
++      for (let i = 0; index && i < collection.length; i++) {
++        const doc = collection[i]
++        if (!isPlainData(doc, foreignKey)) {
++          index = null
++        } else if (foreignKey in doc) {
++          const value = doc[foreignKey]
++          if (!index.has(value)) index.set(value, [])
++          index.get(value).push(doc)
++        }
++      }
++      indexes.set(externalResource, index)
++    }
++    return indexes.get(externalResource)
++  }
++
+   // Expand function used in GET /name and GET /name/id
+-  function expand(resource, e) {
++  // `indexes` (optional, one Map per request) keeps, for each expanded
++  // resource, its documents by id
++  function expand(resource, e, indexes) {
+     e &&
+       [].concat(e).forEach((innerResource) => {
+         const plural = pluralize(innerResource)
+         if (db.get(plural).value()) {
+           const prop = `${innerResource}${opts.foreignKeySuffix}`
+-          resource[innerResource] = db
+-            .get(plural)
+-            .getById(resource[prop])
+-            .value()
++          const id = resource[prop]
++          const index =
++            indexes && id != null && isPrimitive(id) && indexById(indexes, plural)
++          resource[innerResource] = index
++            ? index.get(id.toString())
++            : db.get(plural).getById(id).value()
+         }
+       })
+   }
+ 
++  // First document of `plural` for each `id.toString()`: same result as
++  // `.getById(id)` for a primitive id. null (then `.getById` is used) unless
++  // the collection is an array of plain data documents whose ids, when present,
++  // are primitive and not null.
++  function indexById(indexes, plural) {
++    if (!indexes.has(plural)) {
++      const collection = plainCollection(db, plural)
++      const idProperty = db._.__id()
++      let index = collection && !/[.[]/.test(idProperty) ? new Map() : null
++      for (let i = 0; index && i < collection.length; i++) {
++        const doc = collection[i]
++        if (!isPlainData(doc, idProperty)) {
++          index = null
++        } else if (Object.prototype.hasOwnProperty.call(doc, idProperty)) {
++          const value = doc[idProperty]
++          if (value == null || !isPrimitive(value)) {
++            index = null
++          } else {
++            const key = value.toString()
++            if (!index.has(key)) index.set(key, doc)
++          }
++        }
++      }
++      indexes.set(plural, index)
++    }
++    return indexes.get(plural)
++  }
++
+   // GET /name
+   // GET /name?q=
+   // GET /name?attr=&attr=
+@@ -217,10 +312,15 @@ module.exports = (db, name, opts) => {
+       chain = chain.slice(_start, _start + _limit)
+     }
+ 
+-    // embed and expand
++    // embed and expand: from the 4th element on, with indexes built once for
++    // the request (for a few elements, direct lookups cost less)
++    const embedIndexes = new Map()
++    const expandIndexes = new Map()
++    let count = 0
+     chain = chain.cloneDeep().forEach(function (element) {
+-      embed(element, _embed)
+-      expand(element, _expand)
++      count += 1
++      embed(element, _embed, count > 3 ? embedIndexes : undefined)
++      expand(element, _expand, count > 3 ? expandIndexes : undefined)
+     })
+ 
+     res.locals.data = chain.value()

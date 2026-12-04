@@ -1,1 +1,10 @@
 cibles/*/
+node_modules/
+# Traces de session (.jsonl) : jamais versionnées, sauf les transcriptions de mesure des tokens,
+# déjà versionnées comme preuves (nom d'utilisateur masqué).
+*.jsonl
+!docs/resultats/tokens/*.jsonl
+.env
+.env.*
+*.pem
+*.key

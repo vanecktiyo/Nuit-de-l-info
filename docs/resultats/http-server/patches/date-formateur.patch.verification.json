@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04T00:32:46.577Z",
+  "date": "2026-12-04T01:20:36.176Z",
   "projet": "cibles/http-server-avant",
   "patch": "date-formateur.patch",
   "commandes": {
@@ -16,13 +16,13 @@
   "tests": {
     "avant": {
       "code": 0,
-      "duree_ms": 81500,
+      "duree_ms": 86715,
       "reussis": 395,
       "echoues": null
     },
     "apres": {
       "code": 0,
-      "duree_ms": 82018,
+      "duree_ms": 85875,
       "reussis": 395,
       "echoues": null
     }
@@ -30,11 +30,11 @@
   "caracterisation": {
     "avant": {
       "code": 0,
-      "octets": 3657
+      "octets": 5647
     },
     "apres": {
       "code": 0,
-      "octets": 3657
+      "octets": 5647
     },
     "identique": true
   },

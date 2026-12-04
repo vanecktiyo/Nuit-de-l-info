@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-03T23:52:14.491Z",
+  "date": "2026-12-04T01:16:39.267Z",
   "projet": "cibles/json-server-avant",
   "patch": "suppression-cascade.patch",
   "commandes": {
@@ -16,13 +16,13 @@
   "tests": {
     "avant": {
       "code": 0,
-      "duree_ms": 50756,
+      "duree_ms": 56092,
       "reussis": 129,
       "echoues": null
     },
     "apres": {
       "code": 0,
-      "duree_ms": 51140,
+      "duree_ms": 53986,
       "reussis": 129,
       "echoues": null
     }
@@ -30,11 +30,11 @@
   "caracterisation": {
     "avant": {
       "code": 0,
-      "octets": 8915
+      "octets": 10506
     },
     "apres": {
       "code": 0,
-      "octets": 8915
+      "octets": 10506
     },
     "identique": true
   },

@@ -58,7 +58,12 @@ async function scenario(titre, donnees, requetes, { options, idProperty } = {}) 
     }
     console.log(ligne);
   }
-  const etat = JSON.stringify(router.db.getState());
+  let etat;
+  try {
+    etat = JSON.stringify(router.db.getState());
+  } catch (erreur) {
+    etat = `illisible (${erreur.message})`;
+  }
   console.log(`base finale : ${etat.length > 600 ? `${etat.length} car. sha256=${empreinte(etat)}` : etat}`);
   await new Promise((resolve) => serveur.close(resolve));
 }
@@ -170,6 +175,42 @@ await scenario('propriété d\'identifiant personnalisée', {
   ['DELETE', '/posts/p1'],
   ['GET', '/db'],
 ], { idProperty: 'uid' });
+// Accesseurs : l'API en mémoire accepte un objet JavaScript, dont les propriétés peuvent être des
+// accesseurs (revue adverse de Codex). Les index ne doivent ni lire ces accesseurs plus souvent, ni
+// dans un autre ordre, ni lire ceux que le code d'origine ne lisait pas.
+const accesseur = (lire, enumerable = true) => ({ get: lire, enumerable, configurable: true });
+function avecAccesseur(objet, cle, descripteur) {
+  return Object.defineProperty(objet, cle, descripteur);
+}
+function baseAccesseurVariable() {
+  let lectures = 0;
+  return {
+    posts: [1, 2, 3, 4, 5].map((id) => ({ id, title: `p${id}` })),
+    comments: [
+      avecAccesseur({ id: 1, body: 'clé variable' }, 'postId', accesseur(() => 1 + (lectures++ % 5))),
+      { id: 2, postId: 3, body: 'fixe' },
+    ],
+  };
+}
+await scenario('accesseur de clé étrangère qui change à chaque lecture (_embed)', baseAccesseurVariable(), [
+  ['GET', '/posts?_embed=comments'],
+]);
+const interdit = () => { throw new Error('lecture interdite'); };
+await scenario('accesseur d\'id qui lève, après le document cherché (_expand)', {
+  posts: [{ id: 1, title: 'p1' }, ...[2, 3, 4, 5].map((n) => avecAccesseur({ title: `p${n}` }, 'id', accesseur(interdit)))],
+  comments: [1, 2, 3, 4, 5].map((id) => ({ id, postId: 1 })),
+}, [
+  ['GET', '/comments?_expand=post'],
+]);
+await scenario('accesseur d\'id non énumérable qui lève, dans la table référencée (suppression)', {
+  posts: [{ id: 1 }, { id: 2 }],
+  users: [{ id: 1, name: 'u1' }, avecAccesseur({ name: 'u2' }, 'id', accesseur(interdit, false))],
+  comments: [{ id: 1, postId: 1 }, { id: 2, postId: 2, userId: 1 }],
+}, [
+  ['DELETE', '/posts/1'],
+  ['GET', '/comments'],
+]);
+
 await scenario('grande base pseudo-aléatoire', grande(), [
   ['GET', '/posts?_embed=comments'],
   ['GET', '/posts?_embed=comments&_embed=likes&_expand=user'],

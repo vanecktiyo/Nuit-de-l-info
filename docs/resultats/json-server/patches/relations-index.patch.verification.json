@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04T01:14:19.695Z",
+  "projet": "cibles/json-server-avant",
+  "patch": "relations-index.patch",
+  "commandes": {
+    "tests": "npm test",
+    "caracterisation": "docs/resultats/json-server/patches/caracterisation.mjs",
+    "couvert_par": null
+  },
+  "raisons": [],
+  "commit_avant": "78ea71375666d49145734689c097654c54f90686",
+  "fichiers_modifies": [
+    "src/server/router/plural.js"
+  ],
+  "arbre_apres": "cibles/json-server-apres-relations-index",
+  "tests": {
+    "avant": {
+      "code": 0,
+      "duree_ms": 65545,
+      "reussis": 129,
+      "echoues": null
+    },
+    "apres": {
+      "code": 0,
+      "duree_ms": 64084,
+      "reussis": 129,
+      "echoues": null
+    }
+  },
+  "caracterisation": {
+    "avant": {
+      "code": 0,
+      "octets": 10506
+    },
+    "apres": {
+      "code": 0,
+      "octets": 10506
+    },
+    "identique": true
+  },
+  "verdict": "acceptée"
+}

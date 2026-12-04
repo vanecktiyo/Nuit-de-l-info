@@ -1,25 +1,27 @@
 diff --git a/lib/core/show-dir/last-modified-to-string.js b/lib/core/show-dir/last-modified-to-string.js
-index 917d380..2bf7c64 100644
+index 917d380..ba74a37 100644
 --- a/lib/core/show-dir/last-modified-to-string.js
 +++ b/lib/core/show-dir/last-modified-to-string.js
-@@ -1,9 +1,28 @@
+@@ -1,9 +1,30 @@
  'use strict';
  
 +// toLocaleString() with options builds a new Intl.DateTimeFormat on every call,
-+// i.e. for every row of a directory listing: build it once, and again only if
-+// process.env.TZ changes (a new formatter would pick up the new time zone).
++// i.e. for every row of a directory listing. The formatter is built once and
++// kept only until the current synchronous run ends (a listing is rendered in
++// one run): a later call builds a new one, which picks up a time zone change
++// as toLocaleString() would.
 +let monthFormat = null;
-+let monthFormatTz;
 +
 +function formatMonth(t) {
 +  if (isNaN(t.getTime())) {
 +    // Same output as before ("Invalid Date"): Intl format() throws instead.
 +    return t.toLocaleString('default', { month: 'short' });
 +  }
-+  const tz = process.env.TZ;
-+  if (monthFormat === null || tz !== monthFormatTz) {
++  if (monthFormat === null) {
 +    monthFormat = new Intl.DateTimeFormat('default', { month: 'short' });
-+    monthFormatTz = tz;
++    queueMicrotask(() => {
++      monthFormat = null;
++    });
 +  }
 +  return monthFormat.format(t);
 +}

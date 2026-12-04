@@ -10,6 +10,7 @@ import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync, readdirSync,
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { Worker } from 'node:worker_threads';
 
 // L'avertissement de dépréciation de `url.parse()` contient le numéro du processus : on le coupe.
 process.noDeprecation = true;
@@ -103,3 +104,26 @@ await requete('/', { dossierListe: true });
 
 serveur.close();
 rmSync(dossier, { recursive: true, force: true });
+
+// Fuseau changé par le thread principal pendant qu'un Worker formate des dates (revue adverse de
+// Codex) : le Worker a sa propre copie de process.env, mais le fuseau d'un formateur Intl neuf suit
+// celui du processus. Chaque demande est traitée dans une tâche distincte du Worker.
+const moduleDate = path.join(racine, 'lib', 'core', 'show-dir', 'last-modified-to-string.js');
+const travailleur = new Worker(`
+  const { parentPort, workerData } = require('node:worker_threads');
+  const enChaine = require(workerData);
+  const stat = { mtime: new Date('2025-02-01T01:00:00Z') };
+  parentPort.on('message', () => parentPort.postMessage(enChaine(stat)));
+`, { eval: true, workerData: moduleDate });
+const demander = () => new Promise((resolve) => {
+  travailleur.once('message', resolve);
+  travailleur.postMessage('date');
+});
+const fuseauInitial = process.env.TZ;
+console.log(`worker, fuseau initial : ${await demander()}`);
+process.env.TZ = 'America/Los_Angeles';
+console.log(`worker, après changement de fuseau du thread principal : ${await demander()}`);
+if (fuseauInitial === undefined) delete process.env.TZ;
+else process.env.TZ = fuseauInitial;
+console.log(`worker, fuseau rétabli : ${await demander()}`);
+await travailleur.terminate();

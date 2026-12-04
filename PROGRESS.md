@@ -75,16 +75,39 @@
     listés dans `patterns-candidats.md` pour validation a posteriori.
   - Détection inchangée depuis la v2 (seuls la place des hors-catalogue dans le rapport et l'étape 6
     changent) : la v3 remplace la v2 pour les tests sur données neuves.
+- **Validation a posteriori des ajouts de la v2** (82ccc02, empreinte `1bdc38b30a2d`) : Codex valide G12 et
+  les extensions de G3, G6, G8, G11 (gardées) ; il refuse l'extension de W5 (retirée, texte de la v1).
+  C1 accepté par Codex : en attente de l'accord humain pour entrer au catalogue (G13).
+- **Revue adverse des corrections, premier tour** (Codex) : 16 remarques (9 json-server, 7 http-server), 15 acceptées, 1 rejetée
+  (réponses dans les deux `patches/README.md`). Pour chaque remarque acceptée : cas reproduit d'abord
+  (caractérisation ou mesure des abandons, en échec avec l'ancien patch), puis patch corrigé, vérifié et
+  remesuré.
+  - json-server : `embed-index` et `expand-index` fusionnés en `relations-index.patch` (ils ne
+    s'appliquaient pas ensemble) ; index seulement à partir du 4ᵉ élément et sur des données sans
+    accesseur ni proxy ; même garde pour `suppression-cascade`. Les 3 cas bloquants (accesseurs) sont
+    dans la caractérisation. 129 tests avant et après, caractérisation identique.
+  - http-server : `prefixe-encodage` et `flux-detruit` réunis en un seul lot, `encodage-et-flux.patch`,
+    qui ferme aussi le flux d'une réponse `Range` et celui d'un client parti pendant le `stat` ;
+    `date-formateur` garde le formateur le temps d'un rendu synchrone seulement (cas du Worker dont le
+    fuseau change). Rejetée : la réouverture du fichier entre détection et envoi (le code d'origine n'est
+    déjà pas cohérent en cas de modification concurrente, et l'éviter imposerait de relire tout le fichier).
+  - Vérifiés : `relations-index` et `suppression-cascade` (129 tests avant et après, caractérisation
+    identique), `encodage-et-flux` et `date-formateur` v2 (395 tests, caractérisation identique).
+    Abandons du lot dans un arbre de travail (20 abandons) : 0 fichier ouvert dans les 4 cas, dont `Range`
+    et client parti pendant le `stat` (20 avec l'ancien `flux-detruit`). **Pas encore remesurés** avec le
+    harnais : les chiffres des fiches sont ceux des versions précédentes.
+- **Passation** (4 décembre vers 3 h 15) : `HANDOFF.md` décrit l'état, la reprise et les priorités.
 
-## Reste
-- 6b : commits « perf » historiques (Codex les choisit, de préférence hors json-server et http-server,
-  qui ont servi à écrire la v2), analyse avec skill v3 et sans skill, jugée à l'aveugle.
-- Musée (`cibles/musee/`) : analyse avec skill v3 et sans skill, corrections, gains, candidats reportés.
-- Revue adverse des corrections par Codex (`/codex:adversarial-review`), 2 tours au plus.
-- Revue adverse de Codex sur C1 et sur les ajouts de la v2 listés dans `patterns-candidats.md`, puis
-  accord humain (un refus retire l'ajout du catalogue).
-- Mesurer la part de la définition de l'outil Skill dans le surcoût restant (1 analyse, si le quota le permet).
-- `docs/restitution.md` avant 7 h.
+## Reste (voir `HANDOFF.md`, limite 08:01)
+- Musée (`cibles/musee/`, à récupérer auprès du coéquipier) : analyse avec skill v3 et sans skill,
+  corrections, gains, candidats reportés.
+- Remesurer les 4 patchs corrigés (`lancer.mjs` des deux projets, `abandons.mjs` avec `--range` et
+  `--retard-stat`, micro-mesures), puis second et dernier tour de revue de Codex ; au-delà, l'humain tranche.
+- Arbitrage humain sur la remarque rejetée (réouverture du fichier dans `encodage-et-flux`).
+- Accord humain sur C1 (entrée au catalogue sous G13, hors campagne de mesure).
+- Rentabilité (`tools/rentabilite.mjs`, Codex, en cours).
+- `docs/restitution.md` avant 7 h ; dépôt du rendu par le chef d'équipe avant 08:01.
+- Si le temps le permet : 6b (commits « perf » historiques) ; part de l'outil Skill dans le surcoût.
 
 ## Décisions
 - Gravité sur 4 niveaux ; `+=` seul en JavaScript non signalé ; regex Python au plus Faible.

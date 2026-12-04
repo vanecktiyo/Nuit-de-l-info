@@ -19,9 +19,21 @@ const repetitions = Number(opts.repetitions);
 const donnees = (taille) => `cibles/mesures/json-server/db-${taille}.json`;
 const scenarios = [];
 for (const [taille, requetes, chauffe] of [['petit', 30, 3], ['moyen', 10, 2], ['grand', 3, 1]]) {
-  scenarios.push({ correction: 'embed-index', chemin: '/posts?_embed=comments', taille, requetes, chauffe });
-  scenarios.push({ correction: 'expand-index', chemin: '/comments?_expand=post', taille, requetes, chauffe });
+  scenarios.push({ correction: 'relations-index', chemin: '/posts?_embed=comments', taille, requetes, chauffe });
+  scenarios.push({ correction: 'relations-index', chemin: '/comments?_expand=post', taille, requetes, chauffe });
   scenarios.push({ correction: 'suppression-cascade', chemin: '/posts/1', methode: 'DELETE', taille, requetes: 1, chauffe: 0 });
+}
+// Petites pages (revue adverse de Codex) : un seul élément, dix éléments, et les commentaires d'un
+// même article, dont le parent est en tête de collection (cas le plus favorable au code d'origine).
+for (const chemin of ['/posts?_embed=comments&_limit=1', '/posts?_embed=comments&_limit=10',
+  '/comments?_expand=post&_limit=1', '/comments?_expand=post&_limit=10', '/comments?postId=1&_expand=post']) {
+  scenarios.push({ correction: 'relations-index', chemin, taille: 'grand', requetes: 30, chauffe: 3 });
+}
+
+// Contenu : même statut, même corps et même base après la requête, avant et après (empreintes).
+function contenu(arbre, s) {
+  return execFileSync(process.execPath, [path.join(ici, 'contenu.mjs'), arbre, donnees(s.taille), s.methode ?? 'GET', s.chemin],
+    { encoding: 'utf8', env: { ...process.env, NODE_ENV: 'test' } }).trim();
 }
 
 const mediane = (valeurs) => {
@@ -50,15 +62,17 @@ for (const s of scenarios) {
   });
   const resultat = { ...s, mesures: mesures.length, avant: synthese('avant'), apres: synthese('apres') };
   resultat.facteur = resultat.avant.ms_par_requete / resultat.apres.ms_par_requete;
-  resultats.push({ ...resultat, brut: mesures.map((m) => ({ avant: m.avant, apres: m.apres })) });
-  console.log(`${s.correction} ${s.taille} : ${resultat.avant.ms_par_requete.toFixed(1)} ms -> ${resultat.apres.ms_par_requete.toFixed(1)} ms par requête (x${resultat.facteur.toFixed(1)})`);
+  const contenus = { avant: contenu('cibles/json-server-avant', s), apres: contenu(`cibles/json-server-apres-${s.correction}`, s) };
+  resultat.contenu = contenus.avant === contenus.apres ? 'identique' : 'différent';
+  resultats.push({ ...resultat, contenus, brut: mesures.map((m) => ({ avant: m.avant, apres: m.apres })) });
+  console.log(`${s.correction} ${s.chemin} ${s.taille} : ${resultat.avant.ms_par_requete.toFixed(1)} ms -> ${resultat.apres.ms_par_requete.toFixed(1)} ms par requête (x${resultat.facteur.toFixed(1)}), contenu ${resultat.contenu}`);
 }
 
 const relatif = (p) => path.relative(process.cwd(), p).split(path.sep).join('/');
 writeFileSync(path.join(ici, 'resultats.json'), `${JSON.stringify({ date: new Date().toISOString(), node: process.version, repetitions, resultats }, (cle, valeur) => (cle === 'dossier' ? relatif(valeur) : valeur), 2)}\n`);
-const lignes = resultats.map((r) => `| ${r.correction} | ${r.methode ?? 'GET'} ${r.chemin} | ${r.taille} | ${r.mesures} × ${r.requetes} | ${r.avant.ms_par_requete.toFixed(1)} | ${r.apres.ms_par_requete.toFixed(1)} | ×${r.facteur.toFixed(1)} | ${r.avant.pic_rss_mo} → ${r.apres.pic_rss_mo} | ${r.avant.octets === r.apres.octets ? 'identiques' : `${r.avant.octets} / ${r.apres.octets}`} |`);
+const lignes = resultats.map((r) => `| ${r.correction} | ${r.methode ?? 'GET'} ${r.chemin} | ${r.taille} | ${r.mesures} × ${r.requetes} | ${r.avant.ms_par_requete.toFixed(1)} | ${r.apres.ms_par_requete.toFixed(1)} | ×${r.facteur.toFixed(1)} | ${r.avant.pic_rss_mo} → ${r.apres.pic_rss_mo} | ${r.avant.octets === r.apres.octets ? 'identiques' : `${r.avant.octets} / ${r.apres.octets}`} | ${r.contenu} |`);
 writeFileSync(path.join(ici, 'resultats.md'), [
-  '| Correction | Requête | Base | Mesures × requêtes | Avant (ms/requête) | Après (ms/requête) | Facteur | Pic RSS (Mo) | Octets de réponse |',
-  '|---|---|---|---|---|---|---|---|---|',
+  '| Correction | Requête | Base | Mesures × requêtes | Avant (ms/requête) | Après (ms/requête) | Facteur | Pic RSS (Mo) | Octets de réponse | Contenu (corps et base, SHA-256) |',
+  '|---|---|---|---|---|---|---|---|---|---|',
   ...lignes, '',
 ].join('\n'));
