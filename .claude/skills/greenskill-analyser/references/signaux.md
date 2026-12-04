@@ -58,7 +58,8 @@ des patterns ne posent problème que dans une boucle ou du code appelé souvent)
 - `new (Intl\.\w+|RegExp|HttpClient|SimpleDateFormat|DecimalFormat|ObjectMapper|Gson|JsonSerializerOptions|Random|XMLHttpRequest|TextEncoder|TextDecoder)\(` ;
   `\.toLocaleString\(.*\{` et `\.toLocaleDateString\(.*\{` (créent un formateur à chaque appel) ;
   Python `requests\.(get|post)\(` dans une boucle (pas de `Session`) ; `datetime\.now\(\)` répété ;
-  `\[\.\.\.\w+\]|\{\s*\.\.\.\w+\s*\}` (copies) dans une boucle.
+  `\[\.\.\.\w+\]|\{\s*\.\.\.\w+\s*\}` (copies) dans une boucle ;
+  `cloneDeep\(|structuredClone\(|JSON\.parse\(\s*JSON\.stringify\(` (copies profondes) sur un chemin fréquent.
 
 ## G9 : Recherche linéaire répétée dans une collection
 
@@ -106,6 +107,12 @@ des patterns ne posent problème que dans une boucle ou du code appelé souvent)
   `signal:`) ; `setInterval\(` sans `clearInterval\(` ; `new (IntersectionObserver|MutationObserver|ResizeObserver)\(`
   sans `disconnect\(` ; React `useEffect\(` qui ajoute un écouteur sans fonction de nettoyage
   (`return\s*\(\)\s*=>`) ; `window\.addEventListener|document\.addEventListener` dans une fonction de rendu.
+
+## G12 : Ressource non libérée
+
+- Node : `\.pipe\(` sans `pipeline\(` ni `on\(['"]close` à côté ; `createReadStream\(|createWriteStream\(` ;
+  Python : `=\s*open\(` hors `with` ; Java : `new (FileInputStream|FileReader|BufferedReader|Socket)\(`
+  hors `try \(` ; C# : `new (FileStream|StreamReader|SqlConnection)\(` sans `using`.
 
 ## W5 : Données rechargées à chaque page
 
