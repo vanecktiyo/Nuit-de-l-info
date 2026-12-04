@@ -17,7 +17,7 @@
 
 import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { lstat, readFile, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { parseArgs } from 'node:util';
@@ -161,9 +161,18 @@ async function main() {
   // 5. Verdict ; un refus supprime l'arbre « après » (retour arrière).
   verdict.verdict = verdict.raisons.length === 0 ? 'acceptée' : 'refusée';
   if (verdict.verdict === 'refusée' && verdict.arbre_apres) {
-    await rm(path.join(apres, 'node_modules'), { force: true }).catch(() => {});
-    await git(['worktree', 'remove', '--force', apres]).catch(() => {});
-    verdict.arbre_apres = null;
+    // Retirer d'abord la jonction node_modules : `unlink` retire le lien sans toucher la cible (`rm`
+    // sans `recursive` la refuse sous Node 24), alors que `git worktree remove` peut la suivre et vider
+    // les node_modules du projet. Si la jonction reste, l'arbre est gardé.
+    const jonction = path.join(apres, 'node_modules');
+    const estLien = await lstat(jonction).then((s) => s.isSymbolicLink(), () => false);
+    if (estLien) await unlink(jonction).catch(() => {});
+    if (existsSync(jonction) && estLien) {
+      console.error(`jonction non retirée, arbre « après » gardé : ${apres}`);
+    } else {
+      await git(['worktree', 'remove', '--force', apres]).catch(() => {});
+      verdict.arbre_apres = null;
+    }
   }
   await writeFile(`${patch}.verification.json`, `${JSON.stringify(verdict, null, 2)}\n`, 'utf8');
 
