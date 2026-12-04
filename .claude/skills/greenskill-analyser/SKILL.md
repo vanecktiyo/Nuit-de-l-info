@@ -19,8 +19,8 @@ tout le contexte. Le catalogue ci-dessous suffit pour le rapport ; n'ouvre une f
   inconnue n'est pas un doute : des données que ni le code ni leur nature ne bornent sont non bornées
   (voir G5). Sinon, « Candidats non confirmés » (hors décompte), avec ce qu'il faut vérifier.
   Faible = confirmé, à faible impact.
-- **Hors catalogue** : un gaspillage confirmé qui n'entre dans aucun pattern se signale aussi, sous
-  « Autre », avec les mêmes règles.
+- **Hors catalogue** : un gaspillage confirmé qui n'entre dans aucun pattern se signale aussi, avec
+  les mêmes règles et les mêmes colonnes, dans la rubrique « Autres problèmes (hors catalogue) ».
 - **Un coût = une ligne**, sous le pattern qui explique le coût.
 - **Ligne citée** : jamais l'en-tête de boucle ni la signature ; instruction sur plusieurs lignes : la
   ligne de l'appel coûteux (appels chaînés : celle du `.filter(`, du `.fetch(`…), pas le début de
@@ -52,12 +52,22 @@ tout le contexte. Le catalogue ci-dessous suffit pour le rapport ; n'ouvre une f
    |---|---|---|---|---|---|---|
    ## Détail
    <par problème, 2 à 4 lignes : pourquoi c'est coûteux ; correction si elle ne tient pas dans le tableau ; comportement à vérifier>
+   ## Autres problèmes (hors catalogue)
+   <même tableau, colonne Pattern : « Autre » ; comptés dans le résumé>
    ## Candidats non confirmés (hors décompte)
    ## Résumé
    <décompte par gravité ; faux positifs écartés, avec la raison>
    ```
 5. **Corriger et mesurer**, seulement si c'est demandé : lis d'abord
    [references/corriger-mesurer.md](references/corriger-mesurer.md) et la fiche des patterns concernés.
+6. **Apprendre**, à la fin de chaque analyse, après le rapport : ajoute chaque problème hors catalogue
+   à la fin de `references/patterns-candidats.md` (`### C<n>. <titre>` : détection, correction, un
+   exemple avant/après, projet et `fichier:ligne`, date, statut « en attente »), court et sans
+   doublonner un pattern ou un candidat (déjà listé : ajoute seulement l'occurrence sous « Vu »).
+   Ne l'ouvre pas pendant l'analyse ; après le rapport, `Grep "^### C"` donne numéros et titres.
+   Ne touche ni au catalogue ni aux fiches : un candidat n'y entre qu'après revue de Codex et accord
+   humain. Sans droit d'écriture (campagne de mesure), ne fais rien : l'opérateur reporte les
+   candidats depuis le rapport.
 
 ## Catalogue
 | ID | Pattern | Signaler si | Ne pas signaler si | Gravité |

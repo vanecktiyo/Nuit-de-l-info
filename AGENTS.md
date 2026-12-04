@@ -102,3 +102,10 @@ des fichiers entre agents sont dans `docs/plan.md`.
 - Un fichier lu en entier dont la taille n'est pas bornée (média, enregistrement, export, journal,
   fichier fourni par l'utilisateur) est signalé (G5), pas mis en candidat faute de connaître sa taille.
 - Scripts de mesure : version minimale d'abord (temps, mémoire, requêtes), le reste ensuite.
+- Le skill apprend de chaque code analysé : le rapport a une rubrique « Autres problèmes (hors
+  catalogue) », et à la fin de chaque analyse chaque problème hors catalogue est ajouté à
+  `references/patterns-candidats.md` (description, exemple avant/après, projet et fichier:ligne, date).
+  Un candidat n'entre au catalogue (avec un code G13, W8…) qu'après revue adverse de Codex
+  (`/codex:adversarial-review`) puis accord humain. Chaque ajout est court (une détection, une
+  correction, un exemple) et ne doublonne pas un pattern existant. Le skill n'est jamais modifié
+  pendant une campagne de mesure : les ajouts s'appliquent à l'analyse suivante.
