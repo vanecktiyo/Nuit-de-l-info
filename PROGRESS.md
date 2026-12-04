@@ -105,7 +105,7 @@
   `--retard-stat`, micro-mesures), puis second et dernier tour de revue de Codex ; au-delà, l'humain tranche.
 - Arbitrage humain sur la remarque rejetée (réouverture du fichier dans `encodage-et-flux`).
 - Accord humain sur C1 (entrée au catalogue sous G13, hors campagne de mesure).
-- Rentabilité (`tools/rentabilite.mjs`, Codex, en cours).
+- Rentabilité : `tools/rentabilite.mjs` (Codex) prêt ; `docs/resultats/gains.csv` généré par `tools/gains-csv.mjs` depuis les mesures des versions précédentes, à régénérer après la nouvelle mesure.
 - `docs/restitution.md` avant 7 h ; dépôt du rendu par le chef d'équipe avant 08:01.
 - Si le temps le permet : 6b (commits « perf » historiques) ; part de l'outil Skill dans le surcoût.
 

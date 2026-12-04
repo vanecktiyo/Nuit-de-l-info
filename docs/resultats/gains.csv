@@ -1,0 +1,29 @@
+cible,correction,charge,metrique,unite,avant,apres
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base petite),temps_mur,ms,27.556,25.474
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base petite),pic_rss,Mo,74,73
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base petite),temps_mur,ms,49.542,30.996
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base petite),pic_rss,Mo,74,76
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base petite),temps_mur,ms,91.384,48.330
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base petite),pic_rss,Mo,66,65
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base moyenne),temps_mur,ms,211.768,52.780
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base moyenne),pic_rss,Mo,80,84
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base moyenne),temps_mur,ms,1109.482,119.489
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base moyenne),pic_rss,Mo,105,103
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base moyenne),temps_mur,ms,1437.569,147.350
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base moyenne),pic_rss,Mo,75,71
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base grande),temps_mur,ms,1650.147,124.944
+cibles/json-server,embed-index (v1),GET /posts?_embed=comments (base grande),pic_rss,Mo,86,92
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base grande),temps_mur,ms,8869.663,337.466
+cibles/json-server,expand-index (v1),GET /comments?_expand=post (base grande),pic_rss,Mo,115,115
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base grande),temps_mur,ms,9256.913,244.873
+cibles/json-server,suppression-cascade (v1),DELETE /posts/1 (base grande),pic_rss,Mo,78,77
+cibles/http-server,prefixe-encodage (avant le lot),GET /grand.txt,temps_mur,ms,286.586,332.898
+cibles/http-server,prefixe-encodage (avant le lot),GET /grand.txt,pic_rss,Mo,206,127
+cibles/http-server,prefixe-encodage (avant le lot),HEAD /grand.txt,temps_mur,ms,35.774,1.754
+cibles/http-server,prefixe-encodage (avant le lot),HEAD /grand.txt,pic_rss,Mo,256,56
+cibles/http-server,prefixe-encodage (avant le lot),GET /grand.txt (Range: bytes=0-99),temps_mur,ms,34.086,2.483
+cibles/http-server,prefixe-encodage (avant le lot),GET /grand.txt (Range: bytes=0-99),pic_rss,Mo,306,57
+cibles/http-server,prefixe-encodage (avant le lot),GET /petit.html,temps_mur,ms,2.272,2.096
+cibles/http-server,prefixe-encodage (avant le lot),GET /petit.html,pic_rss,Mo,57,57
+cibles/http-server,date-formateur (v1),GET /noms/,temps_mur,ms,1193.968,203.264
+cibles/http-server,date-formateur (v1),GET /noms/,pic_rss,Mo,447,150

@@ -56,7 +56,7 @@ Les patchs ne sont poussés nulle part : ce sont des propositions (`docs/resulta
   - **L'ajout W5 est déjà retiré du catalogue** (commit `82ccc02`, empreinte du skill `1bdc38b30a2d`). Il l'a été avant la consigne « après la fin des mesures », mais aucune campagne de mesure du skill ne tournait alors : seules des vérifications de patchs étaient en cours. La règle « ne jamais modifier le skill pendant une campagne » est donc respectée.
   - G12, G11, G3, G8 et G6 étaient déjà au catalogue (v2) et y restent.
   - **C1** (retraits un par un dans un tableau) attend l'accord humain. S'il est donné : ajouter une ligne G13 au catalogue de `SKILL.md`, une fiche `references/patterns/G13.md` et ses motifs dans `references/signaux.md`, en dehors de toute campagne de mesure.
-- **`tools/rentabilite.mjs`** : en cours d'écriture par Codex au moment de la passation, non commité. Il doit lire les tokens (`docs/resultats/tokens.csv`) et les gains, et sortir le seuil de rentabilité par correction.
+- **Rentabilité** : `tools/rentabilite.mjs` (Codex) est prêt. Il lit `docs/resultats/tokens.csv` et `docs/resultats/gains.csv`, et donne par correction le coût de l'analyse et le seuil de rentabilité (nombre d'exécutions pour amortir sa durée). `gains.csv` est généré par `node tools/gains-csv.mjs` à partir des `resultats.json` ; il contient **les mesures des versions précédentes** (le nom de chaque correction le précise) et doit être régénéré après la nouvelle mesure. Exemple : `node tools/rentabilite.mjs --charge "HEAD /grand.txt"` donne un seuil de 392 requêtes ; `--charge "DELETE /posts/1 (base grande)"` donne 2. Le coût d'une analyse est partagé entre les corrections proposées de sa cible (tri-collator, non proposée, n'est pas dans le fichier).
 
 ## 4. Reste à faire, par priorité (limite 08:01)
 1. **Analyse du code du musée** (exigée par l'énoncé). Récupérer la copie auprès du coéquipier dans `cibles/musee/` (ne jamais pousser dans son dépôt). Puis, une seule fois chacune, en effort `medium` :
@@ -64,7 +64,7 @@ Les patchs ne sont poussés nulle part : ce sont des propositions (`docs/resulta
    - `node tools/mesure-tokens.mjs cibles/musee --sans-skill`.
    Ensuite : Codex juge à l'aveugle, corrections sûres (`tools/verifier-correction.mjs`), gains mesurés, candidats hors catalogue reportés dans `patterns-candidats.md` (règle de `AGENTS.md`).
 2. **Remesurer les patchs corrigés** et faire le second tour de revue de Codex (au-delà, l'humain tranche).
-3. **Rentabilité** : finir et lancer `tools/rentabilite.mjs` (Codex), tableau coût en tokens / gain mesuré.
+3. **Rentabilité** : après la nouvelle mesure, `node tools/gains-csv.mjs` puis `node tools/rentabilite.mjs --charge "<charge>"` pour chaque charge (liste des charges : colonne `charge` de `docs/resultats/gains.csv`) ; reporter les tableaux dans la restitution.
 4. **`docs/restitution.md` avant 7 h** : skill, scores des corpus, comparaison avec et sans skill, musée, gains, rentabilité, limites. Chaque gain annoncé vient d'une mesure.
 5. **Dépôt du rendu par le chef d'équipe avant 08:01.**
 6. Si le temps le permet : rejeu de commits « perf » historiques (`bench/historique/`), prévu mais pas commencé.
@@ -149,11 +149,12 @@ Règles à ne pas oublier (détail dans `AGENTS.md`) :
 | `tools/mesure-tokens.mjs` | Coût en tokens d'une analyse, avec ou sans skill, à l'aveugle (`claude -p`) |
 | `tools/verifier-correction.mjs` | Vérifie un patch : tests et caractérisation avant/après dans un worktree séparé |
 | `tools/bench/mesure.mjs` | Harnais de mesure avant/après de Codex (temps, requêtes, octets, mémoire) |
+| `tools/gains-csv.mjs`, `docs/resultats/gains.csv` | Gains mesurés au format de `rentabilite.mjs`, construits à partir des `resultats.json` |
+| `tools/rentabilite.mjs` | Coût de l'analyse et seuil de rentabilité par correction (Codex) |
 | `docs/resultats/tokens/`, `docs/resultats/tokens.csv` | Mesures de tokens (les `.jsonl` sont les transcriptions de mesure, nom d'utilisateur masqué) |
 | `docs/resultats/<projet>/` | `trouvailles.md`, `correspondance.md`, `revue-codex.md`, `comparaison.md`, `patches/` (patchs, verdicts, caractérisation, README), `mesures/` (scripts et résultats) |
 
 ## 7. Notes sur l'état du dépôt
 - Le commit `82ccc02` (retrait de W5) contient aussi, par erreur de préparation, la suppression des anciens patchs (`embed-index`, `expand-index`, `prefixe-encodage`, `flux-detruit`). Leurs remplaçants arrivent dans le commit de passation : entre les deux, les fiches pointaient vers des fichiers absents. Les anciennes versions restent dans l'historique (commits `76e7aef` et `5d8e085`).
 - `docs/preselection.md` (Codex) n'est pas commité : il contient un chemin Windows avec un nom d'utilisateur. À masquer (`C:\Users\<utilisateur>\…`) par son auteur avant de le versionner.
-- `tools/rentabilite.mjs` (Codex, en cours) n'est pas commité.
 - `docs/resultats/*/mesures/resultats.{json,md}` et les `abandons-*.json` existants correspondent aux versions précédentes des patchs ; les scripts `lancer.mjs` et `abandons.mjs` sont déjà adaptés aux nouvelles versions.
