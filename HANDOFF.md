@@ -59,15 +59,35 @@ Les patchs ne sont poussés nulle part : ce sont des propositions (`docs/resulta
 - **Rentabilité** : `tools/rentabilite.mjs` (Codex) est prêt. Il lit `docs/resultats/tokens.csv` et `docs/resultats/gains.csv`, et donne par correction le coût de l'analyse et le seuil de rentabilité (nombre d'exécutions pour amortir sa durée). `gains.csv` est généré par `node tools/gains-csv.mjs` à partir des `resultats.json` ; il contient **les mesures des versions précédentes** (le nom de chaque correction le précise) et doit être régénéré après la nouvelle mesure. Exemple : `node tools/rentabilite.mjs --charge "HEAD /grand.txt"` donne un seuil de 392 requêtes ; `--charge "DELETE /posts/1 (base grande)"` donne 2. Le coût d'une analyse est partagé entre les corrections proposées de sa cible (tri-collator, non proposée, n'est pas dans le fichier).
 
 ## 4. Reste à faire, par priorité (limite 08:01)
-1. **Analyse du code du musée** (exigée par l'énoncé). Récupérer la copie auprès du coéquipier dans `cibles/musee/` (ne jamais pousser dans son dépôt). Puis, une seule fois chacune, en effort `medium` :
-   - `node tools/mesure-tokens.mjs cibles/musee` (avec skill v3) ;
-   - `node tools/mesure-tokens.mjs cibles/musee --sans-skill`.
-   Ensuite : Codex juge à l'aveugle, corrections sûres (`tools/verifier-correction.mjs`), gains mesurés, candidats hors catalogue reportés dans `patterns-candidats.md` (règle de `AGENTS.md`).
-2. **Remesurer les patchs corrigés** et faire le second tour de revue de Codex (au-delà, l'humain tranche).
-3. **Rentabilité** : après la nouvelle mesure, `node tools/gains-csv.mjs` puis `node tools/rentabilite.mjs --charge "<charge>"` pour chaque charge (liste des charges : colonne `charge` de `docs/resultats/gains.csv`) ; reporter les tableaux dans la restitution.
-4. **`docs/restitution.md` avant 7 h** : skill, scores des corpus, comparaison avec et sans skill, musée, gains, rentabilité, limites. Chaque gain annoncé vient d'une mesure.
-5. **Dépôt du rendu par le chef d'équipe avant 08:01.**
-6. Si le temps le permet : rejeu de commits « perf » historiques (`bench/historique/`), prévu mais pas commencé.
+Estimations pour une personne qui découvre le projet, après l'installation (section 5, environ 30 min). Elles supposent un code du musée de taille modeste (quelques dizaines de fichiers).
+
+| # | Tâche | Estimation | Échéance |
+|---|---|---|---|
+| 1 | Analyse du code du musée | 1 h 30 | à lancer en premier |
+| 2 | `docs/restitution.md` | 1 h | commencer au plus tard à 5 h 45, fini avant 7 h |
+| 3 | Patchs json-server (et lot http-server) : remesure et second tour de Codex | 1 h | décision à 5 h |
+| 4 | `gains.csv` et tableau de rentabilité | 20 min | après la tâche 3, avant la restitution |
+| 5 | Verdicts de Codex sur les patterns candidats | 15 min (5 min sans C1) | hors de toute campagne de mesure |
+| 6 | Dépôt du rendu par le chef d'équipe | 15 min | avant 08:01 |
+
+1. **Analyse du code du musée, priorité 1 (exigée par l'énoncé), environ 1 h 30.**
+   - Récupérer la copie auprès du coéquipier dans `cibles/musee/` (ne jamais pousser dans son dépôt).
+   - Une seule analyse par mode, en effort `medium` (5 min) : `node tools/mesure-tokens.mjs cibles/musee` (skill v3), puis `node tools/mesure-tokens.mjs cibles/musee --sans-skill`.
+   - Codex juge à l'aveugle la liste fusionnée des trouvailles, comme pour les projets open source (30 min).
+   - Une à trois corrections sûres, vérifiées par `tools/verifier-correction.mjs`, gains mesurés (45 min). Les candidats hors catalogue sont reportés dans `patterns-candidats.md` (règle de `AGENTS.md`).
+2. **`docs/restitution.md` avant 7 h, environ 1 h** : skill, scores des corpus, comparaison avec et sans skill, musée, gains, rentabilité, limites. Chaque gain annoncé vient d'une mesure. Commencer au plus tard à 5 h 45, même si les tâches 3 et 4 ne sont pas finies (reprendre alors les chiffres des versions précédentes en le disant).
+3. **Les 3 patchs json-server bloqués par Codex, environ 1 h, décision à 5 h.**
+   - Ils sont déjà corrigés en deux fichiers : `relations-index.patch` remplace `embed-index` et `expand-index`, et `suppression-cascade.patch` est réécrit. Les deux sont vérifiés (129 tests, caractérisation identique).
+   - Remesurer (15 min) : `node docs/resultats/json-server/mesures/lancer.mjs`. Faire de même pour le lot http-server : `node docs/resultats/http-server/mesures/lancer.mjs --correction encodage-et-flux --correction date-formateur`, puis `abandons.mjs`.
+   - Second et dernier tour de revue de Codex, avec correction des points acceptés (45 min).
+   - **Règle des 5 h** : un patch encore jugé non sûr à 5 h (remarque bloquante non résolue, ou comportement non vérifiable) est classé « proposé, non appliqué », avec la raison dans sa fiche `patches/README.md` et dans la restitution. On ne le corrige plus après cette heure.
+4. **`gains.csv` et tableau de rentabilité, environ 20 min.** Après la nouvelle mesure : `node tools/gains-csv.mjs` (penser à mettre à jour, dans ce script, les noms de version des patchs mesurés), puis `node tools/rentabilite.mjs --charge "<charge>"` pour chaque charge de la colonne `charge` de `docs/resultats/gains.csv`. Reporter les tableaux dans la restitution. Sans nouvelle mesure, le `gains.csv` actuel (versions précédentes) reste utilisable en le disant.
+5. **Verdicts de Codex sur les patterns candidats, environ 15 min.**
+   - Codex accepte C1, G12, G11, G3, G8 et G6 sous conditions et **refuse l'ajout W5** (fin de `patterns-candidats.md`).
+   - **W5 est déjà retiré** du catalogue (commit `82ccc02`). G12, G11, G3, G8 et G6 sont déjà au catalogue (v2) et y restent.
+   - Reste la décision humaine sur C1 (5 min). Si C1 est accepté : ligne G13 dans le catalogue de `SKILL.md`, fiche `references/patterns/G13.md`, motifs dans `references/signaux.md` (10 min). Jamais pendant une campagne de mesure : faire cet ajout **après** les deux analyses du musée, pour que la mesure porte sur une seule version du skill.
+6. **Dépôt du rendu par le chef d'équipe avant 08:01, environ 15 min** : dernier commit et push, lien du dépôt et `docs/restitution.md` déposés selon les consignes de l'énoncé (`sujet/`).
+7. Seulement s'il reste du temps : rejeu de commits « perf » historiques (`bench/historique/`), prévu mais pas commencé.
 
 ## 5. Comment reprendre
 
