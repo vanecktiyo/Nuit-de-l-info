@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-04T00:44:15.574Z",
+  "projet": "cibles/http-server-avant",
+  "patch": "flux-detruit.patch",
+  "commandes": {
+    "tests": "npx tap --no-coverage --no-esm -j1 --reporter=classic test/*.test.js",
+    "caracterisation": "docs/resultats/http-server/patches/caracterisation.mjs",
+    "couvert_par": null
+  },
+  "raisons": [],
+  "commit_avant": "af0ac3e4b9bd5fff55337aee32bf37f6116c7b4f",
+  "fichiers_modifies": [
+    "lib/core/index.js"
+  ],
+  "arbre_apres": "cibles/http-server-apres-flux-detruit",
+  "tests": {
+    "avant": {
+      "code": 0,
+      "duree_ms": 83312,
+      "reussis": 395,
+      "echoues": null
+    },
+    "apres": {
+      "code": 0,
+      "duree_ms": 86420,
+      "reussis": 395,
+      "echoues": null
+    }
+  },
+  "caracterisation": {
+    "avant": {
+      "code": 0,
+      "octets": 5480
+    },
+    "apres": {
+      "code": 0,
+      "octets": 5480
+    },
+    "identique": true
+  },
+  "verdict": "acceptée"
+}

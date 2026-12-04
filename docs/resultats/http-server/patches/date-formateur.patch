@@ -1,0 +1,34 @@
+diff --git a/lib/core/show-dir/last-modified-to-string.js b/lib/core/show-dir/last-modified-to-string.js
+index 917d380..2bf7c64 100644
+--- a/lib/core/show-dir/last-modified-to-string.js
++++ b/lib/core/show-dir/last-modified-to-string.js
+@@ -1,9 +1,28 @@
+ 'use strict';
+ 
++// toLocaleString() with options builds a new Intl.DateTimeFormat on every call,
++// i.e. for every row of a directory listing: build it once, and again only if
++// process.env.TZ changes (a new formatter would pick up the new time zone).
++let monthFormat = null;
++let monthFormatTz;
++
++function formatMonth(t) {
++  if (isNaN(t.getTime())) {
++    // Same output as before ("Invalid Date"): Intl format() throws instead.
++    return t.toLocaleString('default', { month: 'short' });
++  }
++  const tz = process.env.TZ;
++  if (monthFormat === null || tz !== monthFormatTz) {
++    monthFormat = new Intl.DateTimeFormat('default', { month: 'short' });
++    monthFormatTz = tz;
++  }
++  return monthFormat.format(t);
++}
++
+ module.exports = function lastModifiedToString(stat) {
+   const t = new Date(stat.mtime);
+   return (('0' + (t.getDate())).slice(-2) + '-' +
+-          t.toLocaleString('default', { month: 'short' }) + '-' +
++          formatMonth(t) + '-' +
+           t.getFullYear() + ' ' +
+           ('0' + t.getHours()).slice(-2) + ':' +
+           ('0' + t.getMinutes()).slice(-2));

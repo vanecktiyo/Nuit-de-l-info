@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04T00:55:02.028Z",
+  "node": "v24.12.0",
+  "scenario": {
+    "chemin": "/grand.txt",
+    "abandons": 50
+  },
+  "avant": {
+    "dossier": "cibles/http-server-avant",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 0,
+    "rssDebutOctets": 56299520,
+    "rssFinOctets": 215601152
+  },
+  "apres": {
+    "dossier": "cibles/http-server-apres-prefixe-et-flux",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 0,
+    "rssDebutOctets": 56623104,
+    "rssFinOctets": 63520768
+  }
+}

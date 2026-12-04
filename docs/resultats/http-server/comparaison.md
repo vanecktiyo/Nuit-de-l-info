@@ -54,4 +54,4 @@ Codex signale en plus un problème hors liste (`lib/core/show-dir/index.js:143` 
   1. **Fichier non lu** : H12 (icônes encodées en base64 dans le CSS de chaque page de dossier, `styles.js`).
   2. **Trop prudent** : H11 (un `stat` lancé pour chaque entrée du dossier, tous à la fois) rangé en candidat non confirmé.
   3. **Non vus** : H5 (flux de lecture non détruit quand le client coupe la connexion), H6 (`stat` refait sur un dossier déjà vérifié), H7 (page de dossier reconstruite et renvoyée en entier, sans réponse 304). Aucun ne correspond directement à un pattern du catalogue.
-- Les deux corrections proposées et mesurées ([patches/](patches/README.md)) portent sur H4 et H9, trouvés par les deux analyses.
+- Corrections ([patches/](patches/README.md)) : H4, trouvé par les deux analyses ; H5, trouvé seulement sans skill ; le formateur de date recréé pour chaque ligne, raté par les deux. H9 a été corrigé sans gain mesurable : la correction n'est pas proposée.

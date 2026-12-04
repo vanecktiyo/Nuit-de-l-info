@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-03T23:54:29.038Z",
+  "projet": "cibles/http-server-avant",
+  "patch": "tri-collator.patch",
+  "commandes": {
+    "tests": "npx tap --no-coverage --no-esm -j1 --reporter=classic test/*.test.js",
+    "caracterisation": "docs/resultats/http-server/patches/caracterisation.mjs",
+    "couvert_par": null
+  },
+  "raisons": [],
+  "commit_avant": "af0ac3e4b9bd5fff55337aee32bf37f6116c7b4f",
+  "fichiers_modifies": [
+    "lib/core/show-dir/index.js"
+  ],
+  "arbre_apres": "cibles/http-server-apres-tri-collator",
+  "tests": {
+    "avant": {
+      "code": 0,
+      "duree_ms": 88140,
+      "reussis": 395,
+      "echoues": null
+    },
+    "apres": {
+      "code": 0,
+      "duree_ms": 83682,
+      "reussis": 395,
+      "echoues": null
+    }
+  },
+  "caracterisation": {
+    "avant": {
+      "code": 0,
+      "octets": 3657
+    },
+    "apres": {
+      "code": 0,
+      "octets": 3657
+    },
+    "identique": true
+  },
+  "verdict": "acceptée"
+}

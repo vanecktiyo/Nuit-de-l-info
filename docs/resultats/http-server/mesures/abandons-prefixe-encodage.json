@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04T00:50:37.261Z",
+  "node": "v24.12.0",
+  "scenario": {
+    "chemin": "/grand.txt",
+    "abandons": 50
+  },
+  "avant": {
+    "dossier": "cibles/http-server-avant",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 0,
+    "rssDebutOctets": 56262656,
+    "rssFinOctets": 110710784
+  },
+  "apres": {
+    "dossier": "cibles/http-server-apres-prefixe-encodage",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 50,
+    "rssDebutOctets": 56635392,
+    "rssFinOctets": 66170880
+  }
+}

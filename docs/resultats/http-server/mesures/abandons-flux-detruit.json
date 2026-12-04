@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-04T00:54:57.663Z",
+  "node": "v24.12.0",
+  "scenario": {
+    "chemin": "/grand.bin",
+    "abandons": 50
+  },
+  "avant": {
+    "dossier": "cibles/http-server-avant",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 50,
+    "rssDebutOctets": 56463360,
+    "rssFinOctets": 66633728
+  },
+  "apres": {
+    "dossier": "cibles/http-server-avant-apres-flux-detruit",
+    "abandons": 50,
+    "descripteursOuvertsAvant": 0,
+    "descripteursOuvertsApres": 0,
+    "rssDebutOctets": 56664064,
+    "rssFinOctets": 62951424
+  }
+}

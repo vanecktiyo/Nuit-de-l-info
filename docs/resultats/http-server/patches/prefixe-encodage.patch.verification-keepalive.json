@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-03T23:57:23.597Z",
+  "projet": "cibles/http-server-avant",
+  "patch": "prefixe-encodage.patch",
+  "commandes": {
+    "tests": "npx tap --no-coverage --no-esm -j1 --reporter=classic test/*.test.js",
+    "caracterisation": "docs/resultats/http-server/patches/caracterisation.mjs",
+    "couvert_par": null
+  },
+  "raisons": [
+    "code de sortie des tests différent (avant 0, après 1)",
+    "moins de tests réussis (avant 395, après 394)"
+  ],
+  "commit_avant": "af0ac3e4b9bd5fff55337aee32bf37f6116c7b4f",
+  "fichiers_modifies": [
+    "lib/core/index.js"
+  ],
+  "arbre_apres": null,
+  "tests": {
+    "avant": {
+      "code": 0,
+      "duree_ms": 85119,
+      "reussis": 395,
+      "echoues": null
+    },
+    "apres": {
+      "code": 1,
+      "duree_ms": 122056,
+      "reussis": 394,
+      "echoues": 1
+    }
+  },
+  "extrait_tests_apres": "] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ntest/malformed.test.js ................................ 2/2\ntest/mime.test.js ................................... 10/10\ntest/pathname-encoding.test.js ........................ 0/1\n  Skipped: 1\n    test/pathname-encoding.test.js Windows is allergic to < in path names\n\ntest/process-env-port.test.js ......................... 6/6 2s\n(node:8108) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:8108) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.\ntest/proxy-options.test.js ............................ 6/6\n(node:20608) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\n(node:96100) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ntest/range.test.js .................................. 23/23\n(node:52152) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ntest/showdir-href-encoding.test.js .................... 1/1\n(node:47064) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ntest/showdir-search-encoding.test.js .................. 2/2\ntest/showdir-with-spaces.test.js ...................... 1/1\n(node:72812) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `node --trace-deprecation ...` to show where the warning was created)\ntest/trailing-slash.test.js ........................... 3/3\ntotal ............................................. 394/396\n  \n\n  394 passing (2m)\n  1 pending\n  1 failing\n\n",
+  "verdict": "refusée"
+}

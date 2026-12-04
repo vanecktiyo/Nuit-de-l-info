@@ -1,0 +1,490 @@
+{
+  "date": "2026-12-04T00:50:11.416Z",
+  "node": "v24.12.0",
+  "repetitions": 3,
+  "resultats": [
+    {
+      "correction": "prefixe-encodage",
+      "chemin": "/grand.txt",
+      "requetes": 10,
+      "chauffe": 1,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 286.58624,
+        "pic_rss_mo": 206,
+        "octets": 524288000
+      },
+      "apres": {
+        "ms_par_requete": 332.89756,
+        "pic_rss_mo": 127,
+        "octets": 524288000
+      },
+      "facteur": 0.8608841710945553,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 2865.8624,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 109924352,
+            "rssFinOctets": 110981120,
+            "picRssDepuisDemarrageOctets": 215846912
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 3304.1736,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 78639104,
+            "rssFinOctets": 99438592,
+            "picRssDepuisDemarrageOctets": 133324800
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 2809.3662,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 109502464,
+            "rssFinOctets": 110243840,
+            "picRssDepuisDemarrageOctets": 215109632
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 3470.7093999999997,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 79036416,
+            "rssFinOctets": 99659776,
+            "picRssDepuisDemarrageOctets": 132034560
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 2926.6546,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 109711360,
+            "rssFinOctets": 163155968,
+            "picRssDepuisDemarrageOctets": 215588864
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 3328.9755999999998,
+            "requetesHttp": 10,
+            "octetsDeReponse": 524288000,
+            "rssDebutOctets": 78618624,
+            "rssFinOctets": 98820096,
+            "picRssDepuisDemarrageOctets": 133025792
+          }
+        }
+      ]
+    },
+    {
+      "correction": "prefixe-encodage",
+      "chemin": "/grand.txt",
+      "methode": "HEAD",
+      "requetes": 30,
+      "chauffe": 3,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 35.77351,
+        "pic_rss_mo": 256,
+        "octets": 0
+      },
+      "apres": {
+        "ms_par_requete": 1.7543300000000044,
+        "pic_rss_mo": 56,
+        "octets": 0
+      },
+      "facteur": 20.391551190482925,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1097.8494,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 162430976,
+            "rssFinOctets": 255520768,
+            "picRssDepuisDemarrageOctets": 267841536
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 53.77800000000025,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 57442304,
+            "rssFinOctets": 57970688,
+            "picRssDepuisDemarrageOctets": 58449920
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1073.2053,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 151568384,
+            "rssFinOctets": 215678976,
+            "picRssDepuisDemarrageOctets": 320507904
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 52.49839999999995,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 57294848,
+            "rssFinOctets": 58187776,
+            "picRssDepuisDemarrageOctets": 58187776
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1006.1533,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 152010752,
+            "rssFinOctets": 215474176,
+            "picRssDepuisDemarrageOctets": 268304384
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 52.629900000000134,
+            "requetesHttp": 30,
+            "octetsDeReponse": 0,
+            "rssDebutOctets": 57487360,
+            "rssFinOctets": 58322944,
+            "picRssDepuisDemarrageOctets": 58380288
+          }
+        }
+      ]
+    },
+    {
+      "correction": "prefixe-encodage",
+      "chemin": "/grand.txt",
+      "entete": "Range: bytes=0-99",
+      "statut": 206,
+      "requetes": 30,
+      "chauffe": 3,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 34.08631333333333,
+        "pic_rss_mo": 306,
+        "octets": 3000
+      },
+      "apres": {
+        "ms_par_requete": 2.483120000000008,
+        "pic_rss_mo": 57,
+        "octets": 3000
+      },
+      "facteur": 13.727211465145954,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1022.5894,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 162570240,
+            "rssFinOctets": 240713728,
+            "picRssDepuisDemarrageOctets": 320876544
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 73.0813999999998,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 57421824,
+            "rssFinOctets": 58867712,
+            "picRssDepuisDemarrageOctets": 58867712
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1042.2390999999998,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 162377728,
+            "rssFinOctets": 163491840,
+            "picRssDepuisDemarrageOctets": 320724992
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 74.49360000000024,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 57905152,
+            "rssFinOctets": 59416576,
+            "picRssDepuisDemarrageOctets": 59416576
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 1003.3676,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 162361344,
+            "rssFinOctets": 163491840,
+            "picRssDepuisDemarrageOctets": 320753664
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 74.74540000000025,
+            "requetesHttp": 30,
+            "octetsDeReponse": 3000,
+            "rssDebutOctets": 57815040,
+            "rssFinOctets": 59305984,
+            "picRssDepuisDemarrageOctets": 59305984
+          }
+        }
+      ]
+    },
+    {
+      "correction": "prefixe-encodage",
+      "chemin": "/petit.html",
+      "requetes": 30,
+      "chauffe": 3,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 2.272483333333336,
+        "pic_rss_mo": 57,
+        "octets": 55830
+      },
+      "apres": {
+        "ms_par_requete": 2.0958433333333346,
+        "pic_rss_mo": 57,
+        "octets": 55830
+      },
+      "facteur": 1.084281108797891,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 68.17450000000008,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57184256,
+            "rssFinOctets": 58568704,
+            "picRssDepuisDemarrageOctets": 59482112
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 64.93719999999996,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57151488,
+            "rssFinOctets": 58568704,
+            "picRssDepuisDemarrageOctets": 59408384
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 69.83049999999997,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57221120,
+            "rssFinOctets": 58703872,
+            "picRssDepuisDemarrageOctets": 59654144
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 62.87530000000004,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57331712,
+            "rssFinOctets": 58834944,
+            "picRssDepuisDemarrageOctets": 59871232
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 67.70429999999993,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57049088,
+            "rssFinOctets": 58617856,
+            "picRssDepuisDemarrageOctets": 59596800
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-prefixe-encodage",
+            "dureeMs": 62.663400000000024,
+            "requetesHttp": 30,
+            "octetsDeReponse": 55830,
+            "rssDebutOctets": 57393152,
+            "rssFinOctets": 58671104,
+            "picRssDepuisDemarrageOctets": 59604992
+          }
+        }
+      ]
+    },
+    {
+      "correction": "tri-collator",
+      "chemin": "/noms/",
+      "requetes": 10,
+      "chauffe": 2,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 1093.93159,
+        "pic_rss_mo": 439,
+        "octets": 13601540
+      },
+      "apres": {
+        "ms_par_requete": 1154.3368500000001,
+        "pic_rss_mo": 448,
+        "octets": 13601540
+      },
+      "facteur": 0.9476710286083302,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 10719.498500000002,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 211247104,
+            "rssFinOctets": 377135104,
+            "picRssDepuisDemarrageOctets": 460058624
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-tri-collator",
+            "dureeMs": 10530.715000000002,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 197349376,
+            "rssFinOctets": 328929280,
+            "picRssDepuisDemarrageOctets": 469848064
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 10939.3159,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 209354752,
+            "rssFinOctets": 222912512,
+            "picRssDepuisDemarrageOctets": 499888128
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-tri-collator",
+            "dureeMs": 11969.604200000002,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 201568256,
+            "rssFinOctets": 326877184,
+            "picRssDepuisDemarrageOctets": 470122496
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 11396.0176,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 209096704,
+            "rssFinOctets": 286142464,
+            "picRssDepuisDemarrageOctets": 307634176
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-tri-collator",
+            "dureeMs": 11543.3685,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 197529600,
+            "rssFinOctets": 375812096,
+            "picRssDepuisDemarrageOctets": 459366400
+          }
+        }
+      ]
+    },
+    {
+      "correction": "date-formateur",
+      "chemin": "/noms/",
+      "requetes": 10,
+      "chauffe": 2,
+      "mesures": 3,
+      "avant": {
+        "ms_par_requete": 1193.96765,
+        "pic_rss_mo": 447,
+        "octets": 13601540
+      },
+      "apres": {
+        "ms_par_requete": 203.26378999999997,
+        "pic_rss_mo": 150,
+        "octets": 13601540
+      },
+      "facteur": 5.873981046993172,
+      "brut": [
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 11939.6765,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 209002496,
+            "rssFinOctets": 375971840,
+            "picRssDepuisDemarrageOctets": 458895360
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-date-formateur",
+            "dureeMs": 1901.0088000000014,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 104636416,
+            "rssFinOctets": 154632192,
+            "picRssDepuisDemarrageOctets": 156004352
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 10495.382899999999,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 210399232,
+            "rssFinOctets": 325730304,
+            "picRssDepuisDemarrageOctets": 469008384
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-date-formateur",
+            "dureeMs": 2032.6378999999997,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 104488960,
+            "rssFinOctets": 155422720,
+            "picRssDepuisDemarrageOctets": 157745152
+          }
+        },
+        {
+          "avant": {
+            "dossier": "cibles/http-server-avant",
+            "dureeMs": 12967.676800000001,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 156672000,
+            "rssFinOctets": 494718976,
+            "picRssDepuisDemarrageOctets": 502329344
+          },
+          "apres": {
+            "dossier": "cibles/http-server-apres-date-formateur",
+            "dureeMs": 2202.6117999999988,
+            "requetesHttp": 10,
+            "octetsDeReponse": 13601540,
+            "rssDebutOctets": 105295872,
+            "rssFinOctets": 157835264,
+            "picRssDepuisDemarrageOctets": 159207424
+          }
+        }
+      ]
+    }
+  ]
+}

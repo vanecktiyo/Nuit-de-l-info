@@ -1,0 +1,27 @@
+diff --git a/lib/core/show-dir/index.js b/lib/core/show-dir/index.js
+index 9a6891c..1c53f00 100644
+--- a/lib/core/show-dir/index.js
++++ b/lib/core/show-dir/index.js
+@@ -14,6 +14,9 @@ const status = require('../status-handlers');
+ 
+ const supportedIcons = styles.icons;
+ const css = styles.css;
++// Same order as String#localeCompare without arguments, without creating a
++// collator for each comparison.
++const collator = new Intl.Collator();
+ 
+ module.exports = (opts) => {
+   // opts are parsed by opts.js, defaults already applied
+@@ -121,9 +124,9 @@ module.exports = (opts) => {
+               '</tr>\n';
+           };
+ 
+-          dirs.sort((a, b) => a[0].toString().localeCompare(b[0].toString())).forEach(writeRow);
+-          renderFiles.sort((a, b) => a.toString().localeCompare(b.toString())).forEach(writeRow);
+-          lolwuts.sort((a, b) => a[0].toString().localeCompare(b[0].toString())).forEach(writeRow);
++          dirs.sort((a, b) => collator.compare(a[0].toString(), b[0].toString())).forEach(writeRow);
++          renderFiles.sort((a, b) => collator.compare(a.toString(), b.toString())).forEach(writeRow);
++          lolwuts.sort((a, b) => collator.compare(a[0].toString(), b[0].toString())).forEach(writeRow);
+ 
+           html += '</table>\n';
+           html += `<br><address>Node.js ${
