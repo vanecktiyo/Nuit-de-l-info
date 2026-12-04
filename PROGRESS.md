@@ -23,7 +23,11 @@
   la sortie de caractérisation refusés.
 - **Campagne open source** (élément 6) : clones aux commits épinglés par Codex (json-server v0.17.4
   `78ea713`, http-server v14.1.1 `af0ac3e`). Tests de référence : json-server 129/129 (jest) ;
-  http-server 389 réussis, 1 en attente, 7 échecs, tous dans `test/304.test.js`.
+  http-server 395 réussis, 1 ignoré (Windows), 0 échec avec la commande ci-dessous (les échecs de
+  `test/304.test.js` venaient de la locale française, voir Décisions).
+  Copies vérifiées : 31 fichiers json-server = fichiers suivis au SHA hors exclusions (pas de relance).
+  La copie http-server contenait en plus `.nyc_output/` (restes de couverture, listés par Glob, non
+  lus) : écart négligeable, pas de relance (quota) ; dossier supprimé.
   4 analyses mesurées (414971e) :
   - json-server : avec skill 58 546 tokens, 0,149 $, 40 s, 6 problèmes + 3 candidats ;
     sans skill 59 451 tokens, 0,161 $, 65 s, 21 problèmes ;
@@ -31,19 +35,56 @@
     sans skill 59 625 tokens, 0,157 $, 63 s, 13 problèmes.
   - Listes fusionnées à l'aveugle pour Codex : `docs/resultats/<projet>/trouvailles.md` (22 et 13
     trouvailles) ; `correspondance.md` à n'ouvrir qu'après le verdict.
+- **Verdict de Codex et comparaison avec / sans skill** (78f2e35, `docs/resultats/<projet>/comparaison.md`) :
+  - json-server : avec skill 6 VP, 0 FP (précision 100 %, rappel relatif 43 %) ; sans skill 14 VP, 3 FP,
+    5 discutables (82 %, 100 %). Lignes des VP exactes : 3 sur 6 contre 3 sur 14.
+  - http-server : avec skill 2 VP, 0 FP (100 %, 29 %) ; sans skill 7 VP, 4 FP, 2 discutables (64 %, 100 %).
+  - Tokens équivalents : avec skill, 2,3 à 3,4 fois plus de tokens par vrai problème trouvé. Causes :
+    fichiers non ouverts, candidats trop prudents (4 VP sur 6 candidats), J19 écarté à tort, problèmes
+    hors catalogue. Les 3 lignes « fausses » de A sur json-server sont la première ligne d'appels chaînés.
+- **Corrections json-server** (76e7aef, gains 1534894) : 3 patchs acceptés (129/129 tests, caractérisation
+  identique). Gains mesurés avec le harnais de Codex, réponses identiques octet pour octet :
+  `_embed` ×1,1 / ×4,0 / ×13,2, `_expand` ×1,6 / ×9,3 / ×26,3, suppression en cascade ×1,9 / ×9,8 / ×37,8
+  (bases de 100 / 1 000 / 3 000 articles, 10 commentaires par article).
+- **Skill v2** (c08bea3, empreinte `02adbef02cf1`) : corrections tirées du verdict (ouvrir tous les
+  fichiers d'une petite cible et dire combien ; travail proportionnel aux données refait par requête =
+  confirmé ; G6 motif constant dans la boucle ; ligne de l'appel coûteux sur des appels chaînés ;
+  « Autre » hors catalogue ; nouveau G12 ressource non libérée ; compléments G3, G8, G11, W5).
+  **Pas encore testé** : seulement sur données neuves (6b, musée), décision humaine.
+- **Corrections http-server** (`docs/resultats/http-server/patches/README.md`) : 4 patchs acceptés
+  (395 tests avant et après, caractérisation identique), 3 proposés. Gains mesurés avec le harnais de
+  Codex, octets identiques :
+  - date-formateur (raté par les deux analyses, trouvé en mesurant H9) : page de 5 000 fichiers
+    1 194 → 203 ms (×5,9), pic RSS 447 → 150 Mo ;
+  - prefixe-encodage (H4, v2 avec seuil de 1 Mio) : `HEAD` ×20,4, `Range` ×13,7, pic RSS 256-306 → 56 Mo ;
+    `GET` complet de 50 Mo 16 % plus lent mais pic RSS 206 → 127 Mo ; petit fichier inchangé ;
+  - flux-detruit (H5, v2) : 50 téléchargements interrompus laissaient 50 fichiers ouverts, 0 après.
+    La v1 passait tous les tests mais n'agissait pas (`union` ne relaie pas `close`) : vue par la mesure ;
+  - tri-collator (H9) : sans gain (V8 garde le collateur en cache), non proposé.
+  - prefixe-encodage seul laisserait ouverts les gros fichiers texte interrompus : à proposer avec flux-detruit.
+- `tools/verifier-correction.mjs` (a1b92d5) : en cas de refus, la jonction `node_modules` est retirée par
+  `unlink` avant `git worktree remove` (le `rm` d'avant échouait sans bruit sous Node 24).
+- **Skill v3 : apprentissage** (ce2fbd8, empreinte `247f7d4b4385`) : rubrique « Autres problèmes (hors
+  catalogue) » dans le rapport ; étape 6 « Apprendre » : après chaque analyse, chaque problème hors
+  catalogue est ajouté à `references/patterns-candidats.md` (non lu pendant l'analyse). Entrée au
+  catalogue après revue adverse de Codex et accord humain seulement. Règle ajoutée à `AGENTS.md`.
+  - Candidat C1 « retraits un par un dans un tableau » (json-server `plural.js:318`, hors liste de Codex).
+  - Le hors-liste http-server (`show-dir/index.js:143`, `HEAD` qui construit la page) est déjà couvert par
+    l'extension de G11 en v2 : pas de nouveau candidat.
+  - Les ajouts de la v2 (G12, compléments G3, G6, G8, G11, W5) sont entrés au catalogue avant cette règle :
+    listés dans `patterns-candidats.md` pour validation a posteriori.
+  - Détection inchangée depuis la v2 (seuls la place des hors-catalogue dans le rapport et l'étape 6
+    changent) : la v3 remplace la v2 pour les tests sur données neuves.
 
 ## Reste
-- Verdict de Codex (`revue-codex.md`), puis `comparaison.md` par projet (trouvés / ratés / fausses
-  alertes, précision, rappel relatif, lignes, tokens).
-- 2 à 4 corrections sûres par projet, choisies parmi les vrais positifs du verdict, vérifiées par
-  `verifier-correction`, mesurées avec le harnais de Codex (`tools/bench/`, pas encore livré).
-- 6b : commits « perf » historiques (Codex les choisit), analyse avec et sans skill.
-- Constat à arbitrer : sur les deux projets, le skill a lu moins de fichiers que sa règle ne l'exige
-  (7 au lieu de tous pour http-server, en annonçant « 15 fichiers lus » ; 12 pour json-server).
-  Plusieurs trouvailles du mode sans skill sont dans ces fichiers non lus. Correction possible du
-  skill, à valider sur des données neuves (6b, musée), pas sur la campagne.
-- Mesurer la part de la définition de l'outil Skill dans le surcoût restant (1 analyse).
-- Musée (`cibles/musee/`), `docs/restitution.md`.
+- 6b : commits « perf » historiques (Codex les choisit, de préférence hors json-server et http-server,
+  qui ont servi à écrire la v2), analyse avec skill v3 et sans skill, jugée à l'aveugle.
+- Musée (`cibles/musee/`) : analyse avec skill v3 et sans skill, corrections, gains, candidats reportés.
+- Revue adverse des corrections par Codex (`/codex:adversarial-review`), 2 tours au plus.
+- Revue adverse de Codex sur C1 et sur les ajouts de la v2 listés dans `patterns-candidats.md`, puis
+  accord humain (un refus retire l'ajout du catalogue).
+- Mesurer la part de la définition de l'outil Skill dans le surcoût restant (1 analyse, si le quota le permet).
+- `docs/restitution.md` avant 7 h.
 
 ## Décisions
 - Gravité sur 4 niveaux ; `+=` seul en JavaScript non signalé ; regex Python au plus Faible.
@@ -59,5 +100,24 @@
   deux modes.
 - Ligne : lue dans le champ de localisation du problème (exacte, approchée si plage ou liste, fausse).
 - http-server : `npm test` (tap 14) plante sous Node 24 à cause du chargeur `esm` ; les tests passent
-  par `npx tap --no-esm --no-coverage --reporter=spec test/*.test.js`. `npm ci` refuse le verrou
-  (entrée `fsevents` absente, npm 11) : on garde les `node_modules` installés à 23 h 09.
+  par `TZ=UTC npx tap --no-coverage --no-esm -j1 --reporter=classic test/*.test.js` (`TZ=UTC` : la
+  locale française met une apostrophe typographique dans `If-Modified-Since` ; `-j1` : conflit de port
+  8001). `npm ci` refuse le verrou avec npm 11 (`fsevents` absent) : `npx -y npm@10 ci`.
+- json-server : `npm test` ; un échec isolé dans `__tests__/cli` se relance avant de conclure.
+- Skill v2 : testé seulement sur des données neuves (décision humaine) ; les résultats de la campagne
+  restent ceux de la v1 (`1e6b6eb`, `7e4a9342f68b`).
+- Comparaison : règles de décompte fixées avant le verdict, appliquées telles quelles (une ligne de la
+  même instruction mais pas celle du verdict compte « fausse », avec une note).
+- Une correction acceptée mais sans gain mesurable n'est pas proposée aux mainteneurs.
+- Une correction acceptée par les tests doit encore être mesurée : les tests prouvent que le
+  comportement ne change pas, pas que la correction agit (flux-detruit v1).
+- Tests http-server de prefixe-encodage : agent HTTP sans keep-alive préchargé avant et après
+  (`sans-keepalive.cjs`) : sinon `test/304.test.js` réutilise la connexion d'un sous-test précédent.
+- Ne jamais supprimer à la main un worktree qui contient la jonction `node_modules` : retirer la jonction
+  d'abord (comme le fait `verifier-correction`), sinon le contenu de la cible est effacé (arrivé à 1 h 27
+  sur `cibles/http-server-avant`, restauré par robocopy depuis `cibles/http-server`, lu seulement).
+- Patterns candidats (décision humaine) : un hors-catalogue est enregistré à chaque analyse, n'entre au
+  catalogue qu'après revue de Codex et accord humain, jamais pendant une campagne. Pendant une mesure
+  (`claude -p` sans écriture), je reporte moi-même les candidats depuis le rapport. Le fichier des
+  candidats cite des lignes de json-server et http-server : si 6b porte sur ces projets, l'exclure de
+  la copie du skill mesurée.
